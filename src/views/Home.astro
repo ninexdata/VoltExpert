@@ -55,6 +55,8 @@ const c = {
     guideTitle: 'Elektro vodič',
     guideLead: 'Kratki i jasni odgovori na pitanja koja ljudi najčešće postavljaju o struji u stanu.',
     guideAll: 'Svi članci',
+    repairTitle: 'Isplati li se popravka?',
+    repairText: 'Bojler, veš mašina ili šporet: popraviti ili kupiti nov? Proverite za pola minuta.',
     stepsTitle: 'Kako radim',
     steps: [
       ['Javite se', 'Pozovite me, pišite na Viber ili zakažite termin. Ako mi pošaljete sliku kvara, poneću pravi deo i nećete čekati drugi dolazak.'],
@@ -120,6 +122,8 @@ const c = {
     guideTitle: 'Electrical guide',
     guideLead: 'Short, clear answers to the questions people ask most about electricity at home. The articles are in Serbian.',
     guideAll: 'All articles',
+    repairTitle: 'Repair or replace?',
+    repairText: 'Water heater, washer or stove: repair it or buy new? Check in half a minute.',
     stepsTitle: 'How I work',
     steps: [
       ['Get in touch', 'Call me, send a Viber message or book a time. If you send me a photo of the fault, I bring the right part and you do not wait for a second visit.'],
@@ -194,9 +198,10 @@ const zoneTexts = {
   </section>
 
   <div class="container-x flex flex-col gap-8 py-6 md:gap-12 md:py-12">
-    <a href={href('sos', lang)} class="flex items-center gap-3.5 rounded-2xl border border-[#f3b7b1] bg-danger-soft p-4 text-[#7f1d1d] no-underline">
+    <a href={href('sos', lang)} class="flex items-center gap-3.5 rounded-2xl border border-[#f3b7b1] bg-danger-soft p-4 text-[#7f1d1d] no-underline shadow-[0_2px_0_rgba(127,29,29,0.12)] transition hover:border-danger active:translate-y-px">
       <span class="flex size-11 flex-none items-center justify-center rounded-xl bg-danger text-white"><Icon name="bolt" size={22} /></span>
-      <span class="flex flex-col gap-0.5"><b class="text-[15px]">{c.sosTitle}</b><span class="text-sm">{c.sosText}</span></span>
+      <span class="flex flex-1 flex-col gap-0.5"><b class="text-[15px]">{c.sosTitle}</b><span class="text-sm">{c.sosText}</span></span>
+      <span class="flex size-8 flex-none items-center justify-center rounded-full bg-danger text-white"><Icon name="chevron-right" size={18} /></span>
     </a>
 
     <section class="flex flex-col gap-3" aria-labelledby="quick-h">
@@ -217,6 +222,33 @@ const zoneTexts = {
           </a>
         ))}
       </div>
+    </section>
+
+    <section id="usluge" class="flex scroll-mt-20 flex-col gap-3" aria-labelledby="srv-h">
+      <h2 id="srv-h" class="h2 m-0">{c.servicesTitle}</h2>
+      <ul class="card m-0 grid list-none p-0 md:grid-cols-2">
+        {c.services.map(([title, text, price, target], i) => (
+          <li class="border-b border-[#efece6] md:odd:border-r">
+            <a href={target === 'sos' ? href('sos', lang) : target === 'call' ? telHref : href('calc', lang) + '?cat=' + target} class="flex min-h-[64px] items-center gap-3 px-4 py-3.5 text-ink no-underline hover:bg-paper active:bg-paper">
+              <span class="flex size-9 flex-none items-center justify-center rounded-[10px] bg-amber-soft font-display text-[15px] font-extrabold text-amber-ink">{i + 1}</span>
+              <span class="flex flex-1 flex-col gap-0.5"><b class="text-[15px]">{title}</b><span class="text-[13px] text-muted">{text}</span></span>
+              <span class="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1.5 text-[13px] font-semibold text-amber-ink">{price}<Icon name="chevron-right" size={14} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+
+    <section class="flex flex-col gap-3 md:max-w-2xl" aria-labelledby="zones-h">
+      <h2 id="zones-h" class="h2 m-0">{c.zonesTitle}</h2>
+      <p class="m-0 text-[15px] leading-relaxed text-[#3d4450]">{c.zonesLead}</p>
+      <MunicipalitySelect lang={lang} id="home-muni" label={c.zonesPick} />
+      <div class="card flex flex-col gap-1.5 p-4">
+        <b data-zone-result aria-live="polite">{c.zoneNone}</b>
+        <span class="text-sm text-muted">{c.zoneOther}</span>
+      </div>
+      <script type="application/json" id="zone-texts" set:html={JSON.stringify(zoneTexts)} />
     </section>
 
     <div class="grid gap-3 md:grid-cols-2">
@@ -247,21 +279,6 @@ const zoneTexts = {
       </section>
     </div>
 
-    <section id="usluge" class="flex scroll-mt-20 flex-col gap-3" aria-labelledby="srv-h">
-      <h2 id="srv-h" class="h2 m-0">{c.servicesTitle}</h2>
-      <ul class="card m-0 grid list-none p-0 md:grid-cols-2">
-        {c.services.map(([title, text, price, target], i) => (
-          <li class="border-b border-[#efece6] md:odd:border-r">
-            <a href={target === 'sos' ? href('sos', lang) : target === 'call' ? telHref : href('calc', lang) + '?cat=' + target} class="flex min-h-[64px] items-center gap-3 px-4 py-3.5 text-ink no-underline hover:bg-paper active:bg-paper">
-              <span class="flex size-9 flex-none items-center justify-center rounded-[10px] bg-amber-soft font-display text-[15px] font-extrabold text-amber-ink">{i + 1}</span>
-              <span class="flex flex-1 flex-col gap-0.5"><b class="text-[15px]">{title}</b><span class="text-[13px] text-muted">{text}</span></span>
-              <span class="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1.5 text-[13px] font-semibold text-amber-ink">{price}<Icon name="chevron-right" size={14} /></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
     <section class="flex flex-col gap-3" aria-labelledby="guide-h">
       <div class="flex items-end justify-between gap-3">
         <div class="flex flex-col gap-1">
@@ -271,34 +288,30 @@ const zoneTexts = {
         <a href={href('guide', lang)} class="flex-none text-sm font-semibold text-ink underline">{c.guideAll}</a>
       </div>
       <div class="-mx-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0" data-guide-row>
+        <a href={href('repair', lang)} data-guide-pinned class="flex w-[260px] flex-none snap-start flex-col gap-3 rounded-2xl bg-amber p-4 text-ink no-underline shadow-[0_2px_0_rgba(18,22,28,0.08)] md:w-auto">
+          <span class="flex items-start justify-between">
+            <span class="flex size-10 items-center justify-center rounded-xl bg-ink text-amber"><Icon name="tool" size={22} /></span>
+            <span class="flex size-8 items-center justify-center rounded-full bg-ink text-amber"><Icon name="chevron-right" size={18} /></span>
+          </span>
+          <b class="font-display text-[17px] leading-snug">{c.repairTitle}</b>
+          <span class="text-sm leading-snug">{c.repairText}</span>
+        </a>
         {guide.map((a) => <GuideCard slug={a.id} title={a.data.title} card={a.data.card} icon={a.data.icon} topic={a.data.topic} quarters={a.data.quarters} compact />)}
       </div>
     </section>
 
-    <div class="grid gap-8 md:grid-cols-2 md:gap-12">
-      <section class="flex flex-col gap-3" aria-labelledby="steps-h">
-        <h2 id="steps-h" class="h2 m-0">{c.stepsTitle}</h2>
-        <ol class="m-0 flex list-none flex-col gap-3.5 p-0">
-          {c.steps.map(([title, text], i) => (
-            <li class="flex items-start gap-3.5">
-              <span class="flex size-8 flex-none items-center justify-center rounded-full bg-ink font-display font-extrabold text-amber">{i + 1}</span>
-              <span class="flex flex-col gap-0.5"><b>{title}</b><span class="text-sm leading-relaxed text-muted">{text}</span></span>
-            </li>
-          ))}
-        </ol>
-      </section>
+    <section class="flex flex-col gap-3" aria-labelledby="steps-h">
+      <h2 id="steps-h" class="h2 m-0">{c.stepsTitle}</h2>
+      <ol class="m-0 flex list-none flex-col gap-3.5 p-0">
+        {c.steps.map(([title, text], i) => (
+          <li class="flex items-start gap-3.5">
+            <span class="flex size-8 flex-none items-center justify-center rounded-full bg-ink font-display font-extrabold text-amber">{i + 1}</span>
+            <span class="flex flex-col gap-0.5"><b>{title}</b><span class="text-sm leading-relaxed text-muted">{text}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-      <section class="flex flex-col gap-3" aria-labelledby="zones-h">
-        <h2 id="zones-h" class="h2 m-0">{c.zonesTitle}</h2>
-        <p class="m-0 text-[15px] leading-relaxed text-[#3d4450]">{c.zonesLead}</p>
-        <MunicipalitySelect lang={lang} id="home-muni" label={c.zonesPick} />
-        <div class="card flex flex-col gap-1.5 p-4">
-          <b data-zone-result aria-live="polite">{c.zoneNone}</b>
-          <span class="text-sm text-muted">{c.zoneOther}</span>
-        </div>
-        <script type="application/json" id="zone-texts" set:html={JSON.stringify(zoneTexts)} />
-      </section>
-    </div>
 
     <section class="flex flex-col gap-2.5" aria-labelledby="faq-h">
       <h2 id="faq-h" class="h2 m-0">{c.faqTitle}</h2>
@@ -345,7 +358,7 @@ const zoneTexts = {
       if (seasonal[i]) mixed.push(seasonal[i]);
       if (evergreen[i]) mixed.push(evergreen[i]);
     }
-    const shown = mixed.slice(0, 6);
+    const shown = mixed.slice(0, 5); // the pinned repair calculator card is the 6th
     cards.forEach((c) => (c.hidden = !shown.includes(c)));
     row.append(...shown);
   }
