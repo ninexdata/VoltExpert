@@ -1,0 +1,410 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { type Lang, categories, municipalities, timeSlots, formatRsd, unitLabel, ARRIVAL_SHARE, DIAGNOSTIC_FEE } from '../data/prices';
+import MunicipalitySelect from '../components/MunicipalitySelect.astro';
+import { href } from '../i18n/ui';
+import { viberHref, telHref, BOOKING_URL, PHONE_DISPLAY } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const c = {
+  sr: {
+    title: 'Cena električara u Beogradu: kalkulator | VoltExpert',
+    description: 'Izračunajte cenu električarskih radova u Beogradu za pola minuta. Dolazak je uračunat u cenu, a materijal plaćate po računu iz radnje.',
+    h1: 'Koliko će koštati posao?',
+    lead: 'Izaberite šta treba da se uradi i odmah ćete videti okvirnu cenu. Dolazak je već uračunat, a materijal plaćate po računu iz radnje, bez ikakve doplate.',
+    cats: 'Kategorije usluga',
+    each: 'svaki sledeći',
+    fromWord: 'od',
+    arrival: 'Dolazak',
+    fullList: 'Pogledajte ceo cenovnik sa opisom radova',
+    less: 'Manje',
+    more: 'Više',
+    where: 'U kojoj opštini se nalazite?',
+    muniLabel: 'Opština',
+    zoneHint: 'Za opštine bliže Žarkovu nema doplate za dolazak. Za udaljenije opštine doplata je mala i odmah se vidi u ceni.',
+    zoneFree: 'Za ovu opštinu nema doplate za dolazak.',
+    zoneFee: 'Za ovu opštinu doplata za udaljenost iznosi {fee}.',
+    zoneFar: 'Dolazak u ovu opštinu dogovaramo telefonom, jer zavisi od mesta i vremena. Pozovite me i odmah ćemo se dogovoriti.',
+    zone: 'Zona',
+    noFee: 'bez doplate',
+    when: 'Kada Vam odgovara?',
+    work: 'Rad sa dolaskom',
+    workOnly: 'Rad',
+    items: 'stavka|stavke|stavki',
+    distance: 'Udaljenost',
+    total: 'Okvirna cena rada',
+    empty: 'Izaberite uslugu',
+    note: `Tačnu cenu potvrđujem pre početka rada, kada vidim stanje na licu mesta. Ako posle pregleda odlučite da ne radimo, plaćate samo dijagnostiku od ${formatRsd(DIAGNOSTIC_FEE)}.`,
+    call: 'Pozovite',
+    pickFirst: 'Izaberite bar jednu uslugu, pa ćete moći da zakažete termin. Do tada me slobodno pozovite.',
+    todayOnlyCall: 'Hitne intervencije dogovaram samo telefonom, kako bih Vam odmah rekao kada mogu da stignem.',
+    farOnlyCall: 'Za Vašu opštinu termin i cenu dolaska dogovaramo telefonom.',
+    bookTitle: 'Zakažite termin',
+    phone: 'Vaš broj telefona',
+    address: 'Adresa',
+    addressPh: 'Ulica i broj, opština',
+    privacyNote: 'Ovi podaci ostaju na Vašem telefonu ili računaru i ne šalju se nigde dok ne kliknete dugme ispod.',
+    book: 'Izaberite datum u kalendaru',
+    bookNoUrl: 'Kalendar još nije povezan. Pozovite me ili mi pišite na Viber.',
+    bookDone: 'Podaci o poslu su kopirani. U kalendaru izaberite slobodan termin i nalepite ih u polje „Opis posla“, kako bih znao šta da ponesem.',
+    copy: 'Kopirajte link procene',
+    copied: 'Link je kopiran',
+    viber: 'Pišite na Viber',
+    sumTitle: 'Procena sa sajta VoltExpert',
+    sumTotal: 'Okvirno',
+    sumPhone: 'Telefon',
+    sumAddress: 'Adresa',
+    sumLink: 'Link',
+  },
+  en: {
+    title: 'Electrician prices in Belgrade: calculator | VoltExpert',
+    description: 'Work out the price of electrical work in Belgrade in half a minute. The call-out is included and materials are charged at the shop receipt price.',
+    h1: 'How much will the job cost?',
+    lead: 'Choose what needs to be done and you will see an estimate right away. The call-out is already included and materials are charged at the shop receipt price, with no markup.',
+    cats: 'Service categories',
+    each: 'each additional',
+    fromWord: 'from',
+    arrival: 'Call-out',
+    fullList: 'See the full price list with job descriptions',
+    less: 'Fewer',
+    more: 'More',
+    where: 'Which municipality are you in?',
+    muniLabel: 'Municipality',
+    zoneHint: 'There is no call-out surcharge for municipalities close to Žarkovo. For those further away the surcharge is small and shows up in the price right away.',
+    zoneFree: 'There is no call-out surcharge for this municipality.',
+    zoneFee: 'The distance surcharge for this municipality is {fee}.',
+    zoneFar: 'Visits to this municipality are arranged by phone, because it depends on the exact place and time. Call me and we will sort it out right away.',
+    zone: 'Zone',
+    noFee: 'no surcharge',
+    when: 'When suits you?',
+    work: 'Work incl. call-out',
+    workOnly: 'Labour',
+    items: 'item|items|items',
+    distance: 'Distance',
+    total: 'Estimated labour cost',
+    empty: 'Choose a service',
+    note: `I confirm the exact price before starting, once I have seen the situation on site. If you decide not to go ahead after the inspection, you only pay the diagnosis fee of ${formatRsd(DIAGNOSTIC_FEE)}.`,
+    call: 'Call',
+    pickFirst: 'Choose at least one service and you will be able to book a time. Until then, feel free to call me.',
+    todayOnlyCall: 'Emergency visits are arranged by phone only, so I can tell you straight away when I can be there.',
+    farOnlyCall: 'For your municipality, the time and call-out price are arranged by phone.',
+    bookTitle: 'Book a time',
+    phone: 'Your phone number',
+    address: 'Address',
+    addressPh: 'Street and number, municipality',
+    privacyNote: 'These details stay on your phone or computer and are not sent anywhere until you press the button below.',
+    book: 'Choose a date in the calendar',
+    bookNoUrl: 'The calendar is not connected yet. Please call me or send a Viber message.',
+    bookDone: 'The job details are copied. Choose a free slot in the calendar and paste them into the "Job description" field, so I know what to bring.',
+    copy: 'Copy estimate link',
+    copied: 'Link copied',
+    viber: 'Message on Viber',
+    sumTitle: 'Estimate from the VoltExpert website',
+    sumTotal: 'Estimate',
+    sumPhone: 'Phone',
+    sumAddress: 'Address',
+    sumLink: 'Link',
+  },
+}[lang];
+
+const data = {
+  arrivalShare: ARRIVAL_SHARE,
+  bookingUrl: BOOKING_URL,
+  services: categories.flatMap((cat) => cat.items.map((s) => ({ id: s.id, cat: cat.id, price: s.price, next: s.next, name: s.name[lang], unit: s.unit, from: s.from, arrival: s.arrival }))),
+  cats: categories.map((cat) => cat.id),
+  munis: municipalities,
+  times: timeSlots.map((t) => ({ id: t.id, add: t.add, name: t.name[lang] })),
+  t: {
+    fromWord: c.fromWord, arrival: c.arrival,
+    work: c.work, workOnly: c.workOnly, items: c.items, distance: c.distance, zone: c.zone, empty: c.empty, copy: c.copy, copied: c.copied,
+    zoneHint: c.zoneHint, zoneFree: c.zoneFree, zoneFee: c.zoneFee, zoneFar: c.zoneFar,
+    bookDone: c.bookDone, sumTitle: c.sumTitle, sumTotal: c.sumTotal, sumPhone: c.sumPhone, sumAddress: c.sumAddress, sumLink: c.sumLink,
+  },
+};
+---
+<Layout lang={lang} page="calc" title={c.title} description={c.description}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 pb-4 pt-6 md:pb-6 md:pt-10">
+      <h1 class="m-0 text-[28px] font-extrabold leading-tight md:text-4xl">{c.h1}</h1>
+      <p class="m-0 max-w-2xl text-[15px] leading-relaxed text-soft">{c.lead}</p>
+      <div class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 pt-2 md:mx-0 md:px-0" role="group" aria-label={c.cats} data-cat-tabs>
+        {categories.map((cat, i) => (
+          <button type="button" data-cat={cat.id} aria-pressed={i === 0 ? 'true' : 'false'}
+            class="min-h-[44px] flex-none cursor-pointer rounded-full border border-ink-line bg-transparent px-4 text-sm font-semibold text-white aria-pressed:border-amber aria-pressed:bg-amber aria-pressed:text-ink">
+            {cat.name[lang]}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-6 py-5 md:grid-cols-[1fr_400px] md:items-start md:gap-10 md:py-10">
+    <div class="flex flex-col gap-6">
+      {categories.map((cat, i) => (
+        <ul class="card m-0 list-none p-0" data-cat-list={cat.id} hidden={i !== 0}>
+          {cat.items.map((s) => (
+            <li class="flex items-center gap-3 border-b border-[#efece6] p-3.5 last:border-b-0">
+              <span class="flex flex-1 flex-col gap-1">
+                <b class="text-[15px] leading-snug" id={`n-${s.id}`}>{s.name[lang]}</b>
+                <span class="text-[13px] font-semibold text-ink">{[s.from ? c.fromWord : '', formatRsd(s.price), unitLabel[s.unit][lang]].filter(Boolean).join(' ')}{s.unit === 'kom' && s.next !== s.price && <span class="font-normal text-muted">{`, ${c.each} +${formatRsd(s.next)}`}</span>}</span>
+                {s.includes[lang] && <span class="text-[13px] leading-snug text-muted">{s.includes[lang]}</span>}
+              </span>
+              <span class="flex items-center gap-1" data-stepper={s.id}>
+                <button type="button" data-step="-1" aria-label={`${c.less}: ${s.name[lang]}`} class="size-11 cursor-pointer rounded-xl border border-line-2 bg-white text-xl font-semibold text-ink">−</button>
+                <output class="min-w-6 text-center font-display text-lg font-extrabold" data-qty aria-labelledby={`n-${s.id}`}>0</output>
+                <button type="button" data-step="1" aria-label={`${c.more}: ${s.name[lang]}`} class="size-11 cursor-pointer rounded-xl border border-line-2 bg-white text-xl font-semibold text-ink data-[on=true]:border-amber data-[on=true]:bg-amber">+</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ))}
+
+      <a href={href('prices', lang)} class="-mt-3 self-start text-sm font-semibold text-ink underline">{c.fullList}</a>
+
+      <div class="flex flex-col gap-2">
+        <h2 class="m-0 font-display text-lg font-bold">{c.where}</h2>
+        <MunicipalitySelect lang={lang} id="calc-muni" label={c.muniLabel} />
+        <p class="m-0 text-[13px] leading-snug text-muted" data-zone-info aria-live="polite">{c.zoneHint}</p>
+      </div>
+
+      <fieldset class="m-0 flex flex-col gap-2.5 border-0 p-0">
+        <legend class="mb-2.5 p-0 font-display text-lg font-bold">{c.when}</legend>
+        <div class="flex flex-col gap-2" data-time-group>
+          {timeSlots.map((t, i) => (
+            <button type="button" data-time={t.id} aria-pressed={i === 0 ? 'true' : 'false'}
+              class="flex min-h-[52px] cursor-pointer items-center justify-between rounded-2xl border-2 border-line bg-white px-4 text-ink aria-pressed:border-ink aria-pressed:bg-amber-soft">
+              <span class="text-[15px] font-semibold">{t.name[lang]}</span>
+              <span class="text-sm font-semibold">{t.add ? `+${formatRsd(t.add)}` : c.noFee}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+
+    <aside class="flex flex-col gap-3 rounded-[20px] bg-ink p-5 text-white md:sticky md:top-24">
+      <div class="flex flex-col gap-2 text-sm text-soft" data-lines aria-live="polite"></div>
+      <div class="h-px bg-[#2e3642]" data-divider hidden></div>
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="text-[15px] font-semibold">{c.total}</span>
+        <b class="font-display text-base font-semibold text-soft" data-total aria-live="polite">{c.empty}</b>
+      </div>
+      <p class="m-0 text-xs leading-relaxed text-[#a9b0ba]">{c.note}</p>
+
+      <a href={telHref} class="btn-amber font-bold"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+
+      <p class="m-0 rounded-xl bg-ink-2 p-3 text-sm leading-snug text-soft" data-state-empty>{c.pickFirst}</p>
+      <p class="m-0 rounded-xl bg-ink-2 p-3 text-sm leading-snug text-soft" data-state-today hidden>{c.todayOnlyCall}</p>
+      <p class="m-0 rounded-xl bg-ink-2 p-3 text-sm leading-snug text-soft" data-state-far hidden>{c.farOnlyCall}</p>
+
+      <div class="flex flex-col gap-3 rounded-2xl bg-ink-2 p-4" data-state-book hidden>
+        <h2 class="m-0 text-lg font-bold">{c.bookTitle}</h2>
+        <label class="flex flex-col gap-1.5 text-sm font-semibold">
+          {c.phone}
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" data-in-phone
+            class="min-h-[48px] rounded-xl border border-ink-line bg-ink px-3 text-base font-normal text-white placeholder:text-[#7d8693]" placeholder="06x xxx xxxx" />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-semibold">
+          {c.address}
+          <input type="text" name="address" autocomplete="street-address" maxlength="120" data-in-address
+            class="min-h-[48px] rounded-xl border border-ink-line bg-ink px-3 text-base font-normal text-white placeholder:text-[#7d8693]" placeholder={c.addressPh} />
+        </label>
+        <p class="m-0 text-xs leading-relaxed text-[#a9b0ba]">{c.privacyNote}</p>
+        <button type="button" data-book class="btn-amber cursor-pointer border-0 font-bold disabled:cursor-not-allowed disabled:opacity-50" disabled={!BOOKING_URL}>
+          <Icon name="calendar" />{c.book}
+        </button>
+        {!BOOKING_URL && <p class="m-0 text-xs text-[#ffd27a]">{c.bookNoUrl}</p>}
+        <p class="m-0 text-sm leading-snug text-[#ffd27a]" data-book-done hidden role="status"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2" data-state-share hidden>
+        <button type="button" data-copy class="min-h-[48px] cursor-pointer rounded-xl border border-ink-line bg-transparent px-2 text-sm font-semibold text-white">{c.copy}</button>
+        <a href={viberHref} class="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-viber px-2 text-sm font-semibold text-white no-underline"><Icon name="chat" size={16} />{c.viber}</a>
+      </div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="calc-data" set:html={JSON.stringify(data)} />
+</Layout>
+
+<script>
+  type CalcData = {
+    arrivalShare: number;
+    bookingUrl: string;
+    services: { id: string; cat: string; price: number; next: number; name: string; unit: string; from: boolean; arrival: boolean }[];
+    cats: string[];
+    munis: { name: string; zone: number; fee: number }[];
+    times: { id: string; add: number; name: string }[];
+    t: Record<string, string>;
+  };
+  const data: CalcData = JSON.parse(document.getElementById('calc-data')!.textContent!);
+  const fmt = (n: number) => `${n.toLocaleString('sr-RS')} RSD`;
+  // Serbian: 1 stavka, 2-4 stavke, 5+ stavki (11-14 also "stavki"). English: 1 item, other items.
+  const plural = (n: number) => {
+    const [one, few, many] = data.t.items.split('|');
+    const d = n % 10, dd = n % 100;
+    if (d === 1 && dd !== 11) return one;
+    if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return few;
+    return many;
+  };
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const qty: Record<string, number> = {};
+  let muni = '';
+  let timeId = 'dan';
+  let catId = data.cats[0];
+
+  // Restore a shared estimate from the URL: ?uticnica=2&o=Zemun&t=dan&cat=inst
+  const params = new URLSearchParams(location.search);
+  for (const s of data.services) {
+    const n = Number(params.get(s.id));
+    if (Number.isInteger(n) && n > 0) qty[s.id] = Math.min(20, n);
+  }
+  if (data.munis.some((m) => m.name === params.get('o'))) muni = params.get('o')!;
+  if (data.times.some((t) => t.id === params.get('t'))) timeId = params.get('t')!;
+  if (data.cats.includes(params.get('cat') ?? '')) catId = params.get('cat')!;
+  else {
+    const first = data.services.find((s) => (qty[s.id] ?? 0) > 0);
+    if (first) catId = first.cat;
+  }
+
+  const press = (group: Element | null, sel: (b: HTMLElement) => boolean) =>
+    group?.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(sel(b))));
+
+  function state() {
+    const picked = data.services.filter((s) => (qty[s.id] ?? 0) > 0);
+    const count = picked.reduce((a, s) => a + qty[s.id], 0);
+    // The call-out is inside the price of services marked "dolazak". Count it once:
+    // subtract it from every extra such service, or add it when none is chosen.
+    const withArrival = picked.filter((s) => s.arrival).length;
+    const arrivalFee = picked.length && withArrival === 0 ? data.arrivalShare : 0;
+    const work = picked.reduce((a, s) => a + s.price + (qty[s.id] - 1) * s.next, 0) - Math.max(0, withArrival - 1) * data.arrivalShare;
+    // No municipality chosen yet: no surcharge. Zone 0 = by arrangement (phone only).
+    const zone = data.munis.find((m) => m.name === muni) ?? { name: '', zone: -1, fee: 0 };
+    const time = data.times.find((t) => t.id === timeId)!;
+    const isFrom = picked.some((s) => s.from);
+    return { picked, count, work, arrivalFee, isFrom, zone, time, total: work + arrivalFee + zone.fee + time.add };
+  }
+
+  function shareUrl() {
+    const p = new URLSearchParams();
+    for (const [id, n] of Object.entries(qty)) if (n > 0) p.set(id, String(n));
+    if (muni) p.set('o', muni);
+    p.set('t', timeId);
+    return `${location.origin}${location.pathname}?${p}`;
+  }
+
+  function summary() {
+    const s = state();
+    const phone = $<HTMLInputElement>('[data-in-phone]').value.trim();
+    const address = $<HTMLInputElement>('[data-in-address]').value.trim();
+    const lines = [
+      data.t.sumTitle,
+      ...s.picked.map((p) => `- ${p.name} x${qty[p.id]}${p.unit === 'kom' ? '' : ' ' + p.unit}`),
+      [s.zone.name, s.time.name].filter(Boolean).join(', '),
+      `${data.t.sumTotal}: ${s.isFrom ? data.t.fromWord + ' ' : ''}${fmt(s.total)}`,
+    ];
+    if (phone) lines.push(`${data.t.sumPhone}: ${phone}`);
+    if (address) lines.push(`${data.t.sumAddress}: ${address}`);
+    lines.push(`${data.t.sumLink}: ${shareUrl()}`);
+    return lines.join('\n');
+  }
+
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      window.prompt('', text);
+      return false;
+    }
+  }
+
+  function render() {
+    document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((el) => {
+      const n = qty[el.dataset.stepper!] ?? 0;
+      el.querySelector('[data-qty]')!.textContent = String(n);
+      el.querySelector<HTMLElement>('[data-step="1"]')!.dataset.on = String(n > 0);
+    });
+    press($('[data-cat-tabs]'), (b) => b.dataset.cat === catId);
+    document.querySelectorAll<HTMLElement>('[data-cat-list]').forEach((ul) => (ul.hidden = ul.dataset.catList !== catId));
+    press($('[data-time-group]'), (b) => b.dataset.time === timeId);
+
+    const s = state();
+    $<HTMLSelectElement>('[data-municipality]').value = muni;
+    $('[data-zone-info]').textContent =
+      s.zone.zone === -1 ? data.t.zoneHint : s.zone.zone === 0 ? data.t.zoneFar : s.zone.fee ? data.t.zoneFee.replace('{fee}', fmt(s.zone.fee)) : data.t.zoneFree;
+
+    const lines: [string, string][] = [];
+    if (s.count) {
+      lines.push([`${s.arrivalFee ? data.t.workOnly : data.t.work} (${s.count} ${plural(s.count)})`, fmt(s.work)]);
+      if (s.arrivalFee) lines.push([data.t.arrival, `+${fmt(s.arrivalFee)}`]);
+      if (s.zone.fee) lines.push([`${data.t.distance}, ${s.zone.name}`, `+${fmt(s.zone.fee)}`]);
+      if (s.time.add) lines.push([s.time.name, `+${fmt(s.time.add)}`]);
+    }
+    $('[data-lines]').replaceChildren(...lines.map(([l, v]) => {
+      const row = document.createElement('div');
+      row.className = 'flex justify-between gap-3';
+      const a = document.createElement('span'); a.textContent = l;
+      const b = document.createElement('span'); b.className = 'whitespace-nowrap'; b.textContent = v;
+      row.append(a, b);
+      return row;
+    }));
+    const totalEl = $('[data-total]');
+    totalEl.textContent = s.count ? `${s.isFrom ? data.t.fromWord + ' ' : ''}${fmt(s.total)}` : data.t.empty;
+    totalEl.className = s.count ? 'font-display text-[30px] text-amber' : 'font-display text-base font-semibold text-soft';
+    $('[data-divider]').hidden = s.count === 0;
+
+    // Booking is offered only after a service is chosen, and never for the same day.
+    const today = timeId === 'hitno';
+    const far = s.zone.zone === 0;
+    $('[data-state-empty]').hidden = s.count > 0;
+    $('[data-state-today]').hidden = !(s.count > 0 && today && !far);
+    $('[data-state-far]').hidden = !(s.count > 0 && far);
+    $('[data-state-book]').hidden = !(s.count > 0 && !today && !far);
+    $('[data-state-share]').hidden = s.count === 0;
+    $('[data-copy]').textContent = data.t.copy;
+  }
+
+  $('[data-cat-tabs]').addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('button[data-cat]');
+    if (btn) { catId = btn.dataset.cat!; render(); }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('button[data-step]');
+      if (!btn) return;
+      const id = el.dataset.stepper!;
+      qty[id] = Math.max(0, Math.min(20, (qty[id] ?? 0) + Number(btn.dataset.step)));
+      render();
+    }),
+  );
+
+  $<HTMLSelectElement>('[data-municipality]').addEventListener('change', (e) => {
+    muni = (e.target as HTMLSelectElement).value;
+    render();
+  });
+  $('[data-time-group]').addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('button[data-time]');
+    if (btn) { timeId = btn.dataset.time!; render(); }
+  });
+
+  $<HTMLButtonElement>('[data-copy]').addEventListener('click', async (e) => {
+    if (await copyText(shareUrl())) (e.currentTarget as HTMLElement).textContent = data.t.copied;
+  });
+
+  $<HTMLButtonElement>('[data-book]').addEventListener('click', async () => {
+    if (!data.bookingUrl) return;
+    await copyText(summary());
+    const done = $('[data-book-done]');
+    done.textContent = data.t.bookDone;
+    done.hidden = false;
+    const win = window.open(data.bookingUrl, '_blank');
+    if (win) win.opener = null;
+    else location.href = data.bookingUrl;
+  });
+
+  render();
+</script>

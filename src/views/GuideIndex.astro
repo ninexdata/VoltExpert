@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import GuideCard from '../components/GuideCard.astro';
+import { type Lang } from '../data/prices';
+import { topics } from '../data/guide';
+import { href } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const articles = (await getCollection('vodic')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'sr-Latn'));
+
+const c = {
+  sr: {
+    title: 'Elektro vodič: kvarovi, osigurači i instalacije u stanu | VoltExpert',
+    description: 'Odgovori na pitanja koja ljudi najčešće postavljaju o struji u stanu: zašto iskače osigurač, šta radi FID sklopka, bojler, indukcija, kupatilo. Uz zvanične izvore.',
+    h1: 'Elektro vodič',
+    lead: 'Jasni odgovori na pitanja o struji u stanu, napisani za ljude koji nisu električari. Svaki članak kaže šta možete bezbedno sami, a kada je vreme da pozovete stručno lice, uz izvore iz propisa, standarda i dokumentacije proizvođača.',
+    all: 'Sve teme',
+    filter: 'Izaberite temu',
+    repairTitle: 'Isplati li se popravka?',
+    repairText: 'Uporedite cenu popravke bojlera, šporeta ili veš mašine sa cenom novog uređaja.',
+    note: '',
+  },
+  en: {
+    title: 'Electrical guide: faults, breakers and home wiring | VoltExpert',
+    description: 'Answers to the most common questions about electricity at home: tripping breakers, RCDs, water heaters, induction hobs, bathrooms. The articles are in Serbian.',
+    h1: 'Electrical guide',
+    lead: 'Clear answers to common questions about electricity at home, written for people who are not electricians. Each article explains what you can safely check yourself and when to call a professional.',
+    all: 'All topics',
+    filter: 'Choose a topic',
+    repairTitle: 'Repair or replace?',
+    repairText: 'Compare the cost of repairing a water heater, stove or washing machine with the price of a new one.',
+    note: 'The articles are currently available in Serbian only.',
+  },
+}[lang];
+---
+<Layout lang={lang} page="guide" title={c.title} description={c.description} crumbs={[{ label: c.h1 }]}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-8 md:py-12">
+      <h1 class="m-0 text-[32px] font-extrabold leading-tight md:text-5xl">{c.h1}</h1>
+      <p class="m-0 max-w-3xl text-[15px] leading-relaxed text-soft md:text-lg">{c.lead}</p>
+      {c.note && <p class="m-0 self-start rounded-xl bg-ink-2 px-3 py-2 text-sm text-[#ffd27a]">{c.note}</p>}
+    </div>
+  </section>
+
+  <div class="container-x flex flex-col gap-5 py-6 md:py-10">
+    <div class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label={c.filter} data-topic-filter>
+      <button type="button" data-topic="" aria-pressed="true" class="min-h-[44px] flex-none cursor-pointer rounded-full border border-line-2 bg-white px-4 text-sm font-semibold text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">{c.all}</button>
+      {topics.map((t) => (
+        <button type="button" data-topic={t.id} aria-pressed="false" class="min-h-[44px] flex-none cursor-pointer rounded-full border border-line-2 bg-white px-4 text-sm font-semibold text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">{t.name[lang]}</button>
+      ))}
+    </div>
+
+    <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3" data-guide-list>
+      {articles.map((a) => <GuideCard slug={a.id} title={a.data.title} card={a.data.card} icon={a.data.icon} topic={a.data.topic} quarters={a.data.quarters} />)}
+      <a href={href('repair', lang)} data-guide-card data-topic="potrosnja" class="flex flex-col gap-3 rounded-2xl bg-amber p-4 text-ink no-underline shadow-[0_2px_0_rgba(18,22,28,0.08)]">
+        <span class="flex items-start justify-between">
+          <span class="flex size-10 items-center justify-center rounded-xl bg-ink text-amber"><Icon name="tool" size={22} /></span>
+          <span class="flex size-8 items-center justify-center rounded-full bg-ink text-amber"><Icon name="chevron-right" size={18} /></span>
+        </span>
+        <b class="font-display text-[17px] leading-snug">{c.repairTitle}</b>
+        <span class="text-sm leading-snug">{c.repairText}</span>
+      </a>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-topic-filter]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-guide-list] [data-guide-card]')];
+  function apply(topic: string) {
+    group.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === topic)));
+    cards.forEach((c) => (c.hidden = topic !== '' && c.dataset.topic !== topic));
+  }
+  group.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-topic]');
+    if (!b) return;
+    apply(b.dataset.topic!);
+    const url = new URL(location.href);
+    if (b.dataset.topic) url.searchParams.set('tema', b.dataset.topic); else url.searchParams.delete('tema');
+    history.replaceState(null, '', url);
+  });
+  const initial = new URLSearchParams(location.search).get('tema') ?? '';
+  if (group.querySelector(`button[data-topic="${CSS.escape(initial)}"]`)) apply(initial);
+</script>

@@ -1,0 +1,256 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { type Lang, NEW_WIRING, formatRsd, service } from '../data/prices';
+import { href } from '../i18n/ui';
+import { telHref, PHONE_DISPLAY } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const inspection = service('pregled')!;
+const { labourPerM2, fullPerM2, minM2 } = NEW_WIRING;
+const examples = [40, 55, 70];
+
+const c = {
+  sr: {
+    title: 'Nova električna instalacija u stanu, cena po m² | VoltExpert Beograd',
+    description: `Kompletna nova električna instalacija u stanu u Beogradu: samo rad ${formatRsd(labourPerM2)} po m² ili ključ u ruke ${formatRsd(fullPerM2)} po m². Okvirna cena odmah, tačna ponuda posle pregleda.`,
+    badge: 'PAKET',
+    h1: 'Nova električna instalacija u stanu',
+    lead: 'Renovirate stan ili su stare instalacije postale nesigurne? Radim kompletnu novu instalaciju po projektu, od rasporeda utičnica do nove table, i predajem Vam stan sa fotografijama svih vodova i izveštajem o ispitivanju.',
+    calcTitle: 'Okvirna cena za Vaš stan',
+    m2: 'Površina stana (m²)',
+    variant: 'Šta Vam treba?',
+    labour: 'Samo rad',
+    labourText: 'Materijal kupujete Vi, po spisku koji Vam pošaljem.',
+    full: 'Ključ u ruke',
+    fullText: 'Rad i standardni materijal, bez Vašeg obilaženja radnji.',
+    perM2: 'po m²',
+    result: 'Okvirno',
+    minNote: `Stan manji od ${minM2} m² računa se kao ${minM2} m².`,
+    inspectionNote: `Tačnu ponudu dajem posle pregleda stana (${formatRsd(inspection.price)}). Ako ugovorimo novu instalaciju, cena pregleda se odbija od ukupne cene.`,
+    book: 'Zakažite pregled stana',
+    call: 'Pozovite',
+    examplesTitle: 'Primeri okvirnih cena',
+    colArea: 'Površina',
+    includedTitle: 'Šta ulazi u cenu',
+    included: [
+      'Obilazak stana, dogovor o rasporedu utičnica, prekidača i svetala i crtež gde idu vodovi.',
+      'Štemovanje kanala u zidovima i otvora za kutije.',
+      'Novi kablovi za rasvetu i utičnice, kao i posebni krugovi za kuhinju, kupatilo, bojler, veš mašinu i klimu.',
+      'Trofazni vod za šporet ili indukcionu ploču.',
+      'Razvodne i ugradne kutije i povezivanje svih krugova.',
+      'Nova tabla sa automatskim osiguračima i FID sklopkom, sa natpisima za svaki krug.',
+      'Montaža utičnica i prekidača (kod varijante ključ u ruke standardna galanterija je uračunata).',
+      'Moja provera svih krugova i test FID sklopke, kao i fotografije vodova pre zatvaranja zidova, kako biste kasnije znali gde smete da bušite.',
+    ],
+    excludedTitle: 'Šta ne ulazi u cenu',
+    excluded: [
+      'Krpljenje kanala, gletovanje i krečenje (to radi zidar, odnosno moler).',
+      'Lusteri i svetiljke, čija se montaža računa po cenovniku.',
+      'Skuplja galanterija po Vašem izboru, gde se plaća samo razlika u ceni.',
+      'Radovi na glavnom ormanu u zgradi i radovi koje izvodi elektrodistribucija.',
+      'Izrada projekta i ispitivanje instalacije od strane ovlašćenog lica. Plaćaju se posebno, po ponudi projektanta, odnosno lica koje vrši ispitivanje.',
+    ],
+    stepsTitle: 'Kako teče posao',
+    steps: [
+      ['Pregled i ponuda', 'Dolazim, pregledam stan i postojeće stanje i šaljem Vam pisanu ponudu.'],
+      ['Raspored i projekat', 'Zajedno određujemo gde idu utičnice, prekidači i svetla, prema tome kako ćete koristiti prostor. Radovi se izvode po projektu električnih instalacija. Ako ga nemate, pomažem Vam oko izrade sa projektantom.'],
+      ['Grubi radovi', 'Štemujem kanale, postavljam kutije i provlačim kablove.'],
+      ['Fotografije vodova', 'Pre zatvaranja zidova fotografišem sve vodove i šaljem Vam slike.'],
+      ['Zidarski radovi', 'Zidar krpi kanale i priprema zidove za završne radove.'],
+      ['Završni radovi', 'Montiram tablu, utičnice i prekidače i proveravam svaki krug.'],
+      ['Ispitivanje i predaja', 'Pre puštanja u rad instalaciju ispituje ovlašćeno lice, koje izdaje izveštaj o ispitivanju. Tek tada je instalacija spremna za korišćenje.'],
+    ],
+    faqTitle: 'Česta pitanja',
+    faq: [
+      ['Da li je za novu instalaciju potreban projekat?', 'Da. Nova instalacija se izvodi po projektu električnih instalacija, koji izrađuje projektant sa odgovarajućom licencom. Ako projekat nemate, pomoći ću Vam oko izrade, a radove izvodim tačno po njemu.'],
+      ['Ko proverava instalaciju na kraju?', 'Pored moje provere svakog kruga, instalaciju pre puštanja u rad ispituje ovlašćeno lice i izdaje izveštaj o ispitivanju. Taj izveštaj potvrđuje da je instalacija ispravna i bezbedna za korišćenje.'],
+      ['Zašto je cena okvirna?', 'Zato što zavisi od broja tačaka, materijala zidova i stanja postojeće instalacije. Okvirna cena pokazuje red veličine, a tačna se dogovara posle pregleda, pre početka radova.'],
+      ['Da li moram da se iselim dok traju radovi?', 'Ne mora, ali je mnogo lakše ako stan nije useljen. Tokom grubih radova ima prašine i struja je povremeno isključena.'],
+      ['Ko kupuje materijal kod varijante samo rad?', 'Vi, po spisku koji Vam pošaljem posle pregleda. Na spisku su tačni tipovi i količine, kako ne biste kupovali dva puta.'],
+      ['Mogu li da biram utičnice i prekidače?', 'Možete. Kod varijante ključ u ruke uračunata je standardna galanterija, a ako izaberete skuplju seriju, plaćate samo razliku u ceni.'],
+    ],
+  },
+  en: {
+    title: 'New electrical wiring for a flat, price per m² | VoltExpert Belgrade',
+    description: `Complete new electrical wiring for flats in Belgrade: labour only ${formatRsd(labourPerM2)} per m² or turnkey ${formatRsd(fullPerM2)} per m². Estimate right away, exact quote after an inspection.`,
+    badge: 'PACKAGE',
+    h1: 'New electrical wiring for your flat',
+    lead: 'Renovating, or has the old wiring become unsafe? I install complete new wiring to a design, from the socket layout to a new fuse board, and hand over the flat with photos of every cable run and a test report.',
+    calcTitle: 'Estimate for your flat',
+    m2: 'Flat size (m²)',
+    variant: 'What do you need?',
+    labour: 'Labour only',
+    labourText: 'You buy the materials from a list I send you.',
+    full: 'Turnkey',
+    fullText: 'Labour and standard materials, no trips to the shop for you.',
+    perM2: 'per m²',
+    result: 'Estimate',
+    minNote: `Flats smaller than ${minM2} m² are charged as ${minM2} m².`,
+    inspectionNote: `I give an exact quote after inspecting the flat (${formatRsd(inspection.price)}). If we agree on new wiring, the inspection fee is deducted from the total.`,
+    book: 'Book a flat inspection',
+    call: 'Call',
+    examplesTitle: 'Example estimates',
+    colArea: 'Size',
+    includedTitle: 'What is included',
+    included: [
+      'A visit to the flat, agreeing on the layout of sockets, switches and lights, and a drawing of the cable runs.',
+      'Chasing channels in the walls and openings for boxes.',
+      'New cables for lighting and sockets, plus separate circuits for the kitchen, bathroom, water heater, washing machine and AC.',
+      'A three-phase line for the stove or induction hob.',
+      'Junction and flush boxes and connecting all circuits.',
+      'A new fuse board with circuit breakers and an RCD, with a label for every circuit.',
+      'Fitting sockets and switches (standard fittings are included in the turnkey option).',
+      'My own check of every circuit and an RCD test, plus photos of the cable runs before the walls are closed, so you know where it is safe to drill later.',
+    ],
+    excludedTitle: 'What is not included',
+    excluded: [
+      'Filling the channels, skimming and painting (done by a plasterer and painter).',
+      'Chandeliers and light fittings, which are installed at price list rates.',
+      'Premium fittings of your choice, where you pay only the price difference.',
+      'Work on the building’s main cabinet and work done by the distribution company.',
+      'The electrical design and testing of the installation by an authorised person. These are paid separately, based on the designer’s and tester’s quotes.',
+    ],
+    stepsTitle: 'How the job runs',
+    steps: [
+      ['Inspection and quote', 'I visit, check the flat and the existing wiring, and send you a written quote.'],
+      ['Layout and design', 'Together we decide where sockets, switches and lights go, based on how you will use each room. The work follows an electrical design. If you do not have one, I help you get it made with a designer.'],
+      ['Rough work', 'I chase the channels, fit the boxes and pull the cables.'],
+      ['Cable photos', 'Before the walls are closed, I photograph every cable run and send you the pictures.'],
+      ['Plastering', 'A plasterer fills the channels and prepares the walls for the finishing work.'],
+      ['Finishing', 'I install the board, sockets and switches and check every circuit.'],
+      ['Testing and handover', 'Before it is put into use, the installation is tested by an authorised person, who issues a test report. Only then is it ready to use.'],
+    ],
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      ['Is a design needed for new wiring?', 'Yes. New wiring is installed to an electrical design prepared by a designer with the appropriate licence. If you do not have one, I will help you get it made, and I carry out the work exactly to it.'],
+      ['Who checks the installation at the end?', 'Besides my own check of every circuit, the installation is tested by an authorised person before it is put into use, and they issue a test report confirming it is safe to use.'],
+      ['Why is the price an estimate?', 'Because it depends on the number of points, the wall material and the condition of the existing wiring. The estimate shows the order of magnitude, and the exact price is agreed after the inspection, before work starts.'],
+      ['Do I have to move out during the work?', 'Not necessarily, but it is much easier if the flat is empty. The rough work is dusty and the power is off at times.'],
+      ['Who buys the materials for the labour-only option?', 'You do, from a list I send after the inspection. It has exact types and quantities, so you do not have to buy twice.'],
+      ['Can I choose the sockets and switches?', 'Yes. Standard fittings are included in the turnkey option, and if you choose a more expensive range you pay only the difference.'],
+    ],
+  },
+}[lang];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const priceFor = (m2: number, perM2: number) => Math.max(minM2, m2) * perM2;
+---
+<Layout lang={lang} page="wiring" title={c.title} description={c.description} schema={[faqSchema]} crumbs={[{ label: c.h1 }]}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-8 md:py-12">
+      <span class="self-start rounded-md bg-amber px-2 py-1 text-xs font-bold text-ink">{c.badge}</span>
+      <h1 class="m-0 text-[32px] font-extrabold leading-tight md:text-5xl">{c.h1}</h1>
+      <p class="m-0 max-w-3xl text-[15px] leading-relaxed text-soft md:text-lg">{c.lead}</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-8 py-6 md:grid-cols-[1fr_400px] md:items-start md:gap-12 md:py-10">
+    <div class="flex flex-col gap-8">
+      <section class="flex flex-col gap-3" aria-labelledby="inc-h">
+        <h2 id="inc-h" class="h2 m-0">{c.includedTitle}</h2>
+        <ul class="card m-0 flex list-none flex-col gap-0 p-0">
+          {c.included.map((t) => (
+            <li class="flex items-start gap-3 border-b border-[#efece6] p-3.5 text-[15px] leading-relaxed last:border-b-0">
+              <span class="mt-0.5 flex size-6 flex-none items-center justify-center rounded-full bg-[#e3f2e4] text-[#2e7d32]"><Icon name="check" size={14} /></span>{t}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="exc-h">
+        <h2 id="exc-h" class="h2 m-0">{c.excludedTitle}</h2>
+        <ul class="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-relaxed text-[#3d4450]">
+          {c.excluded.map((t) => <li>{t}</li>)}
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="steps-h">
+        <h2 id="steps-h" class="h2 m-0">{c.stepsTitle}</h2>
+        <ol class="m-0 flex list-none flex-col gap-3.5 p-0">
+          {c.steps.map(([title, text], i) => (
+            <li class="flex items-start gap-3.5">
+              <span class="flex size-8 flex-none items-center justify-center rounded-full bg-ink font-display font-extrabold text-amber">{i + 1}</span>
+              <span class="flex flex-col gap-0.5"><b>{title}</b><span class="text-sm leading-relaxed text-muted">{text}</span></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="ex-h">
+        <h2 id="ex-h" class="h2 m-0">{c.examplesTitle}</h2>
+        <div class="card overflow-x-auto">
+          <table class="w-full border-collapse text-left text-[14px]">
+            <thead><tr class="bg-ink text-white"><th class="px-3 py-2.5">{c.colArea}</th><th class="px-3 py-2.5">{c.labour}</th><th class="px-3 py-2.5">{c.full}</th></tr></thead>
+            <tbody>
+              {examples.map((m) => (
+                <tr class="border-t border-line"><td class="px-3 py-2.5 font-semibold">{m} m²</td><td class="px-3 py-2.5">{formatRsd(priceFor(m, labourPerM2))}</td><td class="px-3 py-2.5">{formatRsd(priceFor(m, fullPerM2))}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-2.5" aria-labelledby="faq-h">
+        <h2 id="faq-h" class="h2 m-0">{c.faqTitle}</h2>
+        {c.faq.map(([q, a]) => (
+          <details class="card group">
+            <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold">
+              <span>{q}</span><span aria-hidden="true" class="text-xl group-open:hidden">+</span><span aria-hidden="true" class="hidden text-xl group-open:inline">−</span>
+            </summary>
+            <p class="m-0 px-4 pb-4 text-sm leading-relaxed text-[#3d4450]">{a}</p>
+          </details>
+        ))}
+      </section>
+    </div>
+
+    <aside class="order-first flex flex-col gap-4 rounded-[20px] bg-ink p-5 text-white md:sticky md:top-24 md:order-none" data-wiring
+      data-labour={labourPerM2} data-full={fullPerM2} data-min={minM2}>
+      <h2 class="m-0 text-xl font-bold">{c.calcTitle}</h2>
+      <label class="flex flex-col gap-1.5 text-sm font-semibold">
+        {c.m2}
+        <input type="number" inputmode="numeric" min="1" max="1000" step="1" value="55" data-m2
+          class="min-h-[52px] rounded-xl border border-ink-line bg-ink-2 px-3 text-lg font-bold text-white" />
+      </label>
+      <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend class="mb-1.5 p-0 text-sm font-semibold">{c.variant}</legend>
+        {[['labour', c.labour, c.labourText, labourPerM2], ['full', c.full, c.fullText, fullPerM2]].map(([id, name, text, price], i) => (
+          <label class="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-ink-line p-3 has-checked:border-amber has-checked:bg-ink-2">
+            <input type="radio" name="variant" value={id} checked={i === 1} class="mt-1 size-5 accent-amber" />
+            <span class="flex flex-1 flex-col gap-0.5">
+              <span class="flex justify-between gap-2"><b>{name}</b><span class="text-sm text-amber">{formatRsd(price as number)} {c.perM2}</span></span>
+              <span class="text-[13px] leading-snug text-soft">{text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="flex items-baseline justify-between gap-3 border-t border-[#2e3642] pt-3">
+        <span class="font-semibold">{c.result}</span>
+        <b class="font-display text-[30px] text-amber" data-wiring-total aria-live="polite">{formatRsd(priceFor(55, fullPerM2))}</b>
+      </div>
+      <p class="m-0 text-xs leading-relaxed text-[#a9b0ba]">{c.minNote} {c.inspectionNote}</p>
+      <a href={href('calc', lang) + '?pregled=1&cat=pregled'} class="btn-amber font-bold"><Icon name="calendar" />{c.book}</a>
+      <a href={telHref} class="btn-ink2"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+    </aside>
+  </div>
+</Layout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-wiring]')!;
+  const m2 = box.querySelector<HTMLInputElement>('[data-m2]')!;
+  const out = box.querySelector<HTMLElement>('[data-wiring-total]')!;
+  const rate = { labour: Number(box.dataset.labour), full: Number(box.dataset.full) };
+  const min = Number(box.dataset.min);
+  function update() {
+    const variant = box.querySelector<HTMLInputElement>('input[name="variant"]:checked')?.value as 'labour' | 'full';
+    const area = Math.min(1000, Math.max(0, Math.round(Number(m2.value) || 0)));
+    out.textContent = `${(Math.max(min, area) * rate[variant]).toLocaleString('sr-RS')} RSD`;
+  }
+  box.addEventListener('input', update);
+  update();
+</script>

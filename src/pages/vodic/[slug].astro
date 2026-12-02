@@ -1,0 +1,173 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { service, formatRsd, unitLabel, categories } from '../../data/prices';
+import { topicName, formatDate, readingMinutes } from '../../data/guide';
+import { href, withBase } from '../../i18n/ui';
+import { telHref, viberHref, PHONE_DISPLAY } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('vodic');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const minutes = readingMinutes(entry.body ?? '');
+const site = Astro.site ?? new URL('http://localhost:4321');
+const url = new URL(withBase(`/vodic/${entry.id}/`), site).href;
+
+const services = d.services.map((id) => service(id)).filter((s) => s !== undefined);
+const catOf = (id: string) => categories.find((c) => c.items.some((s) => s.id === id))?.id ?? '';
+const related = d.related.map((slug) => all.find((a) => a.id === slug)).filter((a) => a !== undefined);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  inLanguage: 'sr-Latn',
+  datePublished: d.published.toISOString().slice(0, 10),
+  dateModified: d.checked.toISOString().slice(0, 10),
+  mainEntityOfPage: url,
+  image: new URL(withBase('/og.png'), site).href,
+  author: { '@type': 'Organization', name: 'VoltExpert' },
+  publisher: { '@type': 'Organization', name: 'VoltExpert', logo: { '@type': 'ImageObject', url: new URL(withBase('/icon-512.png'), site).href } },
+  citation: d.sources.map((s) => s.title),
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout lang="sr" page="guide" title={`${d.seoTitle} | VoltExpert`} description={d.description}
+  schema={[articleSchema, faqSchema]} singleLang canonicalPath={withBase(`/vodic/${entry.id}/`)}
+  crumbs={[{ label: 'Elektro vodič', href: href('guide', 'sr') }, { label: d.title }]}>
+  <div class="fixed inset-x-0 top-[64px] z-30 h-1 bg-transparent" aria-hidden="true"><div class="h-full w-0 bg-amber" data-progress></div></div>
+
+  <article class="container-x grid gap-8 py-6 md:grid-cols-[minmax(0,1fr)_300px] md:gap-12 md:py-10">
+    <div class="flex min-w-0 flex-col gap-6">
+      <header class="flex flex-col gap-3">
+        <a href={href('guide', 'sr') + `?tema=${d.topic}`} class="self-start rounded-full bg-amber-soft px-3 py-1 text-[13px] font-semibold text-amber-ink no-underline">{topicName(d.topic, 'sr')}</a>
+        <h1 class="m-0 text-[30px] font-extrabold leading-[1.1] md:text-[44px]">{d.title}</h1>
+        <p class="m-0 text-sm text-muted">Ažurirano {formatDate(d.checked)} · čitanje oko {minutes} min</p>
+      </header>
+
+      <section class="flex flex-col gap-2 rounded-2xl bg-ink p-5 text-white" aria-labelledby="ukratko">
+        <h2 id="ukratko" class="m-0 text-sm font-bold uppercase tracking-wider text-amber">Ukratko</h2>
+        <p class="m-0 text-[16px] leading-relaxed text-[#e6e9ee]">{d.summary}</p>
+      </section>
+
+      {toc.length > 1 && (
+        <details class="card group md:hidden">
+          <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between px-4 font-semibold">Sadržaj članka<span aria-hidden="true" class="group-open:rotate-90"><Icon name="chevron-right" size={18} /></span></summary>
+          <ol class="m-0 flex flex-col gap-2 px-4 pb-4 pl-9 text-[15px]">
+            {toc.map((h) => <li><a href={`#${h.slug}`} class="text-ink">{h.text}</a></li>)}
+            <li><a href="#cesta-pitanja" class="text-ink">Česta pitanja</a></li>
+          </ol>
+        </details>
+      )}
+
+      <div class="article-body"><Content /></div>
+
+      <section class="flex flex-col gap-2.5" aria-labelledby="cesta-pitanja">
+        <h2 id="cesta-pitanja" class="m-0 mt-4 scroll-mt-24 font-display text-[22px] font-bold md:text-[26px]">Česta pitanja</h2>
+        {d.faq.map((f) => (
+          <details class="card group">
+            <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold">
+              <span>{f.q}</span><span aria-hidden="true" class="text-xl group-open:hidden">+</span><span aria-hidden="true" class="hidden text-xl group-open:inline">−</span>
+            </summary>
+            <p class="m-0 px-4 pb-4 text-[15px] leading-relaxed text-[#3d4450]">{f.a}</p>
+          </details>
+        ))}
+      </section>
+
+      <section class="flex flex-col gap-3 rounded-[20px] bg-ink p-5 text-white md:p-7" aria-labelledby="cta-h">
+        <h2 id="cta-h" class="m-0 text-[22px] font-bold">Treba Vam električar u Beogradu?</h2>
+        <p class="m-0 text-[15px] leading-relaxed text-soft">Pozovite me ili pošaljite sliku kvara na Viber. Cenu znate pre nego što počnem, a dolazak je uračunat u cenu posla.</p>
+        <div class="grid gap-2.5 sm:grid-cols-3">
+          <a href={telHref} class="btn-amber font-bold"><Icon name="phone" />{PHONE_DISPLAY}</a>
+          <a href={viberHref} class="btn-viber"><Icon name="chat" />Viber</a>
+          <a href={href('calc', 'sr')} class="btn-ink2"><Icon name="calc" />Kalkulator cene</a>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-2" aria-labelledby="izvori">
+        <h2 id="izvori" class="m-0 font-display text-lg font-bold">Izvori</h2>
+        <p class="m-0 text-sm text-muted">Izvori su provereni {formatDate(d.checked)} Tekst je informativan i ne zamenjuje pregled instalacije na licu mesta.</p>
+        <ol class="m-0 flex flex-col gap-2 pl-5 text-sm leading-snug text-[#3d4450]">
+          {d.sources.map((s) => (
+            <li>
+              {s.url ? <a href={s.url} rel="noopener nofollow" target="_blank" class="text-ink underline">{s.title}</a> : <span class="text-ink">{s.title}</span>}
+              {s.note && <span class="block text-muted">{s.note}</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <aside class="flex flex-col gap-5 md:sticky md:top-24 md:self-start">
+      {toc.length > 1 && (
+        <nav class="card hidden flex-col gap-2 p-4 md:flex" aria-label="Sadržaj članka">
+          <b class="text-sm uppercase tracking-wider text-muted">Sadržaj</b>
+          <ol class="m-0 flex list-none flex-col gap-1.5 p-0 text-[14px] leading-snug">
+            {toc.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug} class="text-ink no-underline hover:underline data-[on=true]:font-bold">{h.text}</a></li>)}
+            <li><a href="#cesta-pitanja" data-toc="cesta-pitanja" class="text-ink no-underline hover:underline data-[on=true]:font-bold">Česta pitanja</a></li>
+          </ol>
+        </nav>
+      )}
+      {services.length > 0 && (
+        <section class="card flex flex-col p-0" aria-labelledby="usluge-h">
+          <h2 id="usluge-h" class="m-0 px-4 pb-2 pt-4 font-display text-lg font-bold">Povezane usluge</h2>
+          <ul class="m-0 list-none p-0">
+            {services.map((s) => (
+              <li class="border-t border-line">
+                <a href={href('calc', 'sr') + `?${s.id}=1&cat=${catOf(s.id)}`} class="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline hover:bg-paper">
+                  <span class="text-[14px] font-semibold leading-snug">{s.name.sr}</span>
+                  <span class="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1 text-[13px] font-semibold text-amber-ink">{[s.from ? 'od' : '', formatRsd(s.price), unitLabel[s.unit].sr].filter(Boolean).join(' ')}<Icon name="chevron-right" size={14} /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  </article>
+
+  {related.length > 0 && (
+    <section class="container-x flex flex-col gap-3 pb-10" aria-labelledby="povezani-h">
+      <h2 id="povezani-h" class="h2 m-0">Povezani članci</h2>
+      <div class="grid gap-2.5 md:grid-cols-3">
+        {related.map((r) => <GuideCard slug={r.id} title={r.data.title} card={r.data.card} icon={r.data.icon} topic={r.data.topic} quarters={r.data.quarters} />)}
+      </div>
+      <a href={href('guide', 'sr')} class="self-start text-sm font-semibold text-ink underline">Svi članci u Elektro vodiču</a>
+    </section>
+  )}
+</Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const body = document.querySelector<HTMLElement>('.article-body');
+  const links = [...document.querySelectorAll<HTMLElement>('[data-toc]')];
+  const targets = links.map((l) => document.getElementById(l.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  let ticking = false;
+  function update() {
+    ticking = false;
+    if (bar && body) {
+      const r = body.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.5;
+      const done = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+      bar.style.width = `${done * 100}%`;
+    }
+    let current = '';
+    for (const t of targets) if (t.getBoundingClientRect().top < 140) current = t.id;
+    links.forEach((l) => (l.dataset.on = String(l.dataset.toc === current)));
+  }
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+</script>

@@ -1,0 +1,142 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { type Lang, categories, zones, timeSlots, formatRsd, unitLabel, DIAGNOSTIC_FEE, NEW_WIRING } from '../data/prices';
+import { href } from '../i18n/ui';
+import { telHref, PHONE_DISPLAY } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const paid = zones.filter((z) => z.id > 0);
+const far = zones.find((z) => z.id === 0)!;
+const c = {
+  sr: {
+    title: 'Cenovnik električarskih usluga u Beogradu 2026 | VoltExpert',
+    description: 'Cene električara u Beogradu sa uračunatim dolaskom: utičnice, rasveta, novi vodovi, table i FID, bojleri, klime, smart home i nova instalacija. Uz svaku stavku piše šta ulazi u cenu.',
+    h1: 'Cenovnik',
+    lead: 'Cene se odnose na rad i već uključuju dolazak. Uz svaku stavku piše šta tačno ulazi u cenu, kako na licu mesta ne bi bilo iznenađenja.',
+    calc: 'Izračunajte cenu svog posla',
+    service: 'Usluga',
+    price: 'Cena',
+    each: 'svaki sledeći',
+    from: 'od',
+    rulesTitle: 'Kako se računa cena',
+    rules: [
+      'Dolazak je uračunat u prvu stavku. Kada u istom dolasku radim više poslova, dolazak plaćate samo jednom.',
+      `Ako posle pregleda odlučite da ne radimo, plaćate samo dijagnostiku od ${formatRsd(DIAGNOSTIC_FEE)}.`,
+      'Materijal plaćate po računu iz radnje. Sitan materijal mogu da ponesem ja, a skuplje delove možete kupiti i sami.',
+      `Polazim iz Žarkova. ${paid.map((z) => `${z.fee ? `Doplata od ${formatRsd(z.fee)} važi za` : 'Bez doplate dolazim u'} ${z.areas.join(', ')}`).join('. ')}. Dolazak u ${far.areas.join(', ')} dogovaramo telefonom.`,
+      `Termin uveče ili subotom ima doplatu od ${formatRsd(timeSlots.find((t) => t.id === 'vece')!.add)}, a hitna intervencija ${formatRsd(timeSlots.find((t) => t.id === 'hitno')!.add)}.`,
+      'Cena stavki označenih sa „od“ zavisi od stanja na licu mesta. Tačnu cenu Vam kažem pre početka rada.',
+    ],
+    wirTitle: 'Nova instalacija u stanu',
+    wirRows: [
+      ['Samo rad, materijal kupujete Vi po mom spisku', `${formatRsd(NEW_WIRING.labourPerM2)} po m²`],
+      ['Ključ u ruke, rad i standardni materijal', `${formatRsd(NEW_WIRING.fullPerM2)} po m²`],
+    ],
+    wirNote: `Okvirne cene. Stan manji od ${NEW_WIRING.minM2} m² računa se kao ${NEW_WIRING.minM2} m². Tačnu ponudu dajem posle pregleda stana, a cena pregleda se odbija ako ugovorimo radove.`,
+    wirMore: 'Šta ulazi u cenu i okvirni obračun',
+    callText: 'Ne vidite svoj posao na listi?',
+    call: 'Pozovite',
+    updated: 'Cene važe od 2. decembra 2026.',
+  },
+  en: {
+    title: 'Electrician price list in Belgrade 2026 | VoltExpert',
+    description: 'Electrician prices in Belgrade with the call-out included: sockets, lighting, new circuits, fuse boards and RCDs, water heaters, AC, smart home and new wiring. Each item says what the price covers.',
+    h1: 'Price list',
+    lead: 'Prices are for labour and already include the call-out. Each item says exactly what the price covers, so there are no surprises on site.',
+    calc: 'Work out the price of your job',
+    service: 'Service',
+    price: 'Price',
+    each: 'each additional',
+    from: 'from',
+    rulesTitle: 'How the price is calculated',
+    rules: [
+      'The call-out is included in the first item. When I do several jobs in one visit, you pay the call-out only once.',
+      `If you decide not to go ahead after the inspection, you only pay the diagnosis fee of ${formatRsd(DIAGNOSTIC_FEE)}.`,
+      'Materials are charged at the shop receipt price. I can bring small parts, and you can buy bigger items yourself.',
+      `I start from Žarkovo. ${paid.map((z) => `${z.fee ? `A surcharge of ${formatRsd(z.fee)} applies to` : 'No surcharge for'} ${z.areas.join(', ')}`).join('. ')}. Visits to ${far.areas.join(', ')} are arranged by phone.`,
+      `Evening or Saturday visits carry a surcharge of ${formatRsd(timeSlots.find((t) => t.id === 'vece')!.add)}, and emergency visits ${formatRsd(timeSlots.find((t) => t.id === 'hitno')!.add)}.`,
+      'The price of items marked "from" depends on what I find on site. I tell you the exact price before starting.',
+    ],
+    wirTitle: 'New wiring for a flat',
+    wirRows: [
+      ['Labour only, you buy the materials from my list', `${formatRsd(NEW_WIRING.labourPerM2)} per m²`],
+      ['Turnkey, labour and standard materials', `${formatRsd(NEW_WIRING.fullPerM2)} per m²`],
+    ],
+    wirNote: `Estimates. Flats smaller than ${NEW_WIRING.minM2} m² are charged as ${NEW_WIRING.minM2} m². I give an exact quote after inspecting the flat, and the inspection fee is deducted if we agree on the work.`,
+    wirMore: 'What is included and an estimate',
+    callText: 'Your job is not on the list?',
+    call: 'Call',
+    updated: 'Prices valid from 2 December 2026.',
+  },
+}[lang];
+---
+<Layout lang={lang} page="prices" title={c.title} description={c.description}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-6 md:py-10">
+      <h1 class="m-0 text-[30px] font-extrabold leading-tight md:text-4xl">{c.h1}</h1>
+      <p class="m-0 max-w-2xl text-[15px] leading-relaxed text-soft">{c.lead}</p>
+      <a href={href('calc', lang)} class="btn-amber self-start font-bold"><Icon name="calc" />{c.calc}</a>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-8 py-6 md:grid-cols-[1fr_320px] md:items-start md:gap-12 md:py-10">
+    <div class="flex flex-col gap-8">
+      {categories.map((cat) => (
+        <section class="flex flex-col gap-3" aria-labelledby={`cat-${cat.id}`}>
+          <h2 id={`cat-${cat.id}`} class="h2 m-0">{cat.name[lang]}</h2>
+          <table class="card w-full border-separate border-spacing-0 overflow-hidden text-left">
+            <thead class="sr-only"><tr><th scope="col">{c.service}</th><th scope="col">{c.price}</th></tr></thead>
+            <tbody>
+              {cat.items.map((s) => (
+                <tr id={s.id}>
+                  <th scope="row" class="border-b border-[#efece6] p-3.5 align-top font-normal md:p-4">
+                    <a href={`${href('calc', lang)}?cat=${cat.id}&${s.id}=1`} class="font-semibold text-ink no-underline hover:underline">{s.name[lang]}</a>
+                    {s.includes[lang] && <p class="m-0 mt-1 text-[13px] leading-snug text-muted">{s.includes[lang]}</p>}
+                  </th>
+                  <td class="whitespace-nowrap border-b border-[#efece6] p-3.5 text-right align-top md:p-4">
+                    <b class="block text-[15px]">{s.from && `${c.from} `}{formatRsd(s.price)}</b>
+                    {unitLabel[s.unit][lang] && <span class="block text-xs text-muted">{unitLabel[s.unit][lang]}</span>}
+                    {s.unit === 'kom' && s.next !== s.price && <span class="block text-xs text-muted">{c.each} +{formatRsd(s.next)}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+      <section id="nova-instalacija" class="flex scroll-mt-24 flex-col gap-3" aria-labelledby="cat-wir">
+        <h2 id="cat-wir" class="h2 m-0">{c.wirTitle}</h2>
+        <table class="card w-full border-separate border-spacing-0 overflow-hidden text-left">
+          <thead class="sr-only"><tr><th scope="col">{c.service}</th><th scope="col">{c.price}</th></tr></thead>
+          <tbody>
+            {c.wirRows.map(([name, price]) => (
+              <tr>
+                <th scope="row" class="border-b border-[#efece6] p-3.5 align-top font-semibold md:p-4">{name}</th>
+                <td class="whitespace-nowrap border-b border-[#efece6] p-3.5 text-right align-top md:p-4"><b class="text-[15px]">{price}</b></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="m-0 text-[13px] leading-snug text-muted">{c.wirNote}</p>
+        <a href={href('wiring', lang)} class="self-start text-sm font-semibold text-ink underline">{c.wirMore}</a>
+      </section>
+      <p class="m-0 text-sm text-muted">{c.updated}</p>
+    </div>
+
+    <aside class="flex flex-col gap-4 md:sticky md:top-24">
+      <section class="card flex flex-col gap-3 p-5">
+        <h2 class="m-0 text-lg font-bold">{c.rulesTitle}</h2>
+        <ul class="m-0 flex list-none flex-col gap-2.5 p-0 text-sm leading-relaxed text-[#2a3039]">
+          {c.rules.map((r) => <li class="flex gap-2"><span class="mt-0.5 text-amber-ink"><Icon name="check" size={16} /></span><span>{r}</span></li>)}
+        </ul>
+      </section>
+      <section class="flex flex-col gap-3 rounded-2xl bg-ink p-5 text-white">
+        <p class="m-0 font-semibold">{c.callText}</p>
+        <a href={telHref} class="btn-amber font-bold"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+      </section>
+    </aside>
+  </div>
+</Layout>

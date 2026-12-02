@@ -1,0 +1,143 @@
+---
+import Layout from '../layouts/Layout.astro';
+import type { Lang } from '../data/prices';
+import { href } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+type Sys = 'wifi' | 'zigbee' | 'tuya';
+const c = {
+  sr: {
+    title: 'Pametna kuća u stanu: Wi-Fi ili Zigbee, koji sistem izabrati | VoltExpert',
+    description: 'Wi-Fi, Zigbee ili jeftini Tuya uređaji? Odgovorite na tri pitanja i dobićete preporuku za svoj stan i cenu ugradnje pametnih prekidača i senzora u Beogradu.',
+    h1: 'Pametna kuća bez lutanja',
+    lead: 'Odgovorite na tri pitanja i reći ću Vam koji sistem ima smisla za Vaš stan. Ne zastupam nijedan brend, pa preporuka zavisi samo od toga šta Vam treba.',
+    recLabel: 'Moja preporuka za Vas',
+    cta: 'Izračunajte cenu ugradnje',
+    compareTitle: 'Tri sistema, bez ulepšavanja',
+    good: 'Dobro:',
+    bad: 'Loše:',
+    questions: [
+      { key: 'goal', q: 'Šta želite da kontrolišete?', o: [['svetla', 'Svetla i prekidače'], ['senzori', 'Senzore (pokret, vrata, voda)'], ['bojler', 'Bojler i potrošnju'], ['sve', 'Sve, postepeno']] },
+      { key: 'count', q: 'Koliko uređaja otprilike?', o: [['malo', '1 do 5'], ['srednje', '6 do 20'], ['mnogo', 'Više od 20']] },
+      { key: 'prio', q: 'Šta Vam je najvažnije?', o: [['offline', 'Da radi i bez interneta'], ['cena', 'Najniža cena'], ['lako', 'Jednostavna aplikacija']] },
+    ],
+    recs: {
+      wifi: ['Wi-Fi releji iza postojećih prekidača', 'Za nekoliko uređaja nije Vam potreban hub. Relej se ugrađuje u kutiju iza prekidača, a prekidač na zidu i dalje radi kao i do sada.'],
+      zigbee: ['Zigbee sistem sa hubom', 'Za veći broj uređaja i senzore na baterije Zigbee je stabilniji izbor, jer uređaji priključeni na struju prosleđuju signal jedni drugima, a Vaša Wi-Fi mreža ostaje rasterećena.'],
+      tuya: ['Jeftini Wi-Fi uređaji (Tuya / Smart Life)', 'Ovo je najjeftiniji početak. Ugradiću ih ispravno, ali računajte na to da rade preko aplikacije i servera proizvođača.'],
+    } as Record<Sys, [string, string]>,
+    systems: [
+      ['wifi', 'Wi-Fi bez huba', 'npr. Shelly', 'radi bez dodatnog uređaja. Novije serije imaju zaštitu od pregrevanja i 3 godine garancije proizvođača.', 'sa mnogo uređaja sve zavisi od kvaliteta kućnog rutera.', 'Za: 1 do 10 svetala, bojler.'],
+      ['zigbee', 'Zigbee sa hubom', 'npr. Sonoff, Aqara', 'stabilna mreža za mnogo uređaja, senzori dugo traju na bateriji, neki releji pamte stanje posle nestanka struje.', 'potreban je hub i nešto više podešavanja na početku.', 'Za: ceo stan, senzore, kasnije proširenje.'],
+      ['tuya', 'Jeftini Wi-Fi', 'npr. Tuya, Smart Life', 'najniža cena i veliki izbor.', 'kvalitet varira, većina radi preko oblaka proizvođača.', 'Za: probu sa par uređaja.'],
+    ] as [Sys, string, string, string, string, string][],
+  },
+  en: {
+    title: 'Smart home in a flat: Wi-Fi or Zigbee, which system to choose | VoltExpert',
+    description: 'Wi-Fi, Zigbee or budget Tuya devices? Answer three questions to get a recommendation for your flat and a price for installing smart switches and sensors in Belgrade.',
+    h1: 'Smart home without guesswork',
+    lead: 'Answer three questions and I will tell you which system makes sense for your flat. I do not represent any brand, so the advice depends only on what you need.',
+    recLabel: 'My recommendation for you',
+    cta: 'Work out the installation price',
+    compareTitle: 'Three systems, no sugar-coating',
+    good: 'Good:',
+    bad: 'Not so good:',
+    questions: [
+      { key: 'goal', q: 'What do you want to control?', o: [['svetla', 'Lights and switches'], ['senzori', 'Sensors (motion, doors, water)'], ['bojler', 'Water heater and energy use'], ['sve', 'Everything, step by step']] },
+      { key: 'count', q: 'Roughly how many devices?', o: [['malo', '1 to 5'], ['srednje', '6 to 20'], ['mnogo', 'More than 20']] },
+      { key: 'prio', q: 'What matters most to you?', o: [['offline', 'Works without internet'], ['cena', 'Lowest price'], ['lako', 'Simple app']] },
+    ],
+    recs: {
+      wifi: ['Wi-Fi relays behind your existing switches', 'For a few devices you do not need a hub. The relay goes in the box behind the switch, and the wall switch keeps working as before.'],
+      zigbee: ['Zigbee system with a hub', 'For more devices and battery sensors Zigbee is more stable: mains-powered devices pass the signal to each other and your Wi-Fi stays free.'],
+      tuya: ['Budget Wi-Fi devices (Tuya / Smart Life)', 'The lowest price to get started. I will install them properly, but they depend on the maker’s app and servers.'],
+    } as Record<Sys, [string, string]>,
+    systems: [
+      ['wifi', 'Wi-Fi, no hub', 'e.g. Shelly', 'works without an extra device. Newer series have overheating protection and a 3-year manufacturer warranty.', 'with many devices it all depends on your home router.', 'Best for: 1 to 10 lights, a water heater.'],
+      ['zigbee', 'Zigbee with a hub', 'e.g. Sonoff, Aqara', 'stable network for many devices, sensors last long on battery, some relays remember their state after a power cut.', 'needs a hub and a bit more setup at the start.', 'Best for: a whole flat, sensors, adding more later.'],
+      ['tuya', 'Budget Wi-Fi', 'e.g. Tuya, Smart Life', 'lowest price and a wide choice.', 'quality varies, most run through the maker’s cloud.', 'Best for: trying a couple of devices.'],
+    ] as [Sys, string, string, string, string, string][],
+  },
+}[lang];
+
+const defaults: Record<string, string> = { goal: 'svetla', count: 'malo', prio: 'offline' };
+---
+<Layout lang={lang} page="smart" title={c.title} description={c.description}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-6 md:py-10">
+      <h1 class="m-0 text-[28px] font-extrabold leading-tight md:text-4xl">{c.h1}</h1>
+      <p class="m-0 max-w-2xl text-[15px] leading-relaxed text-soft">{c.lead}</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-8 py-6 md:grid-cols-2 md:gap-12 md:py-10">
+    <form class="flex flex-col gap-6" data-smart onsubmit="return false">
+      {c.questions.map((q) => (
+        <fieldset class="m-0 flex flex-col gap-2.5 border-0 p-0">
+          <legend class="mb-2.5 p-0 font-display text-lg font-bold">{q.q}</legend>
+          <div class="flex flex-wrap gap-2">
+            {q.o.map(([value, label]) => (
+              <label class="relative">
+                <input type="radio" name={q.key} value={value} checked={defaults[q.key] === value} class="peer sr-only" />
+                <span class="flex min-h-[44px] cursor-pointer items-center rounded-full border border-line-2 bg-white px-3.5 text-sm font-semibold text-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-amber">{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+
+    <div class="flex flex-col gap-6">
+      <section class="flex flex-col gap-2 rounded-[20px] bg-ink p-5 text-white" aria-live="polite">
+        <span class="text-[13px] text-[#a9b0ba]">{c.recLabel}</span>
+        <b class="font-display text-2xl text-amber" data-rec-title>{c.recs.wifi[0]}</b>
+        <p class="m-0 text-[15px] leading-relaxed text-[#e3e6ea]" data-rec-text>{c.recs.wifi[1]}</p>
+        <a href={href('calc', lang) + '?wifi=1'} class="btn-amber mt-1.5 font-bold">{c.cta}</a>
+      </section>
+
+      <section class="flex flex-col gap-2.5" aria-labelledby="cmp-h">
+        <h2 id="cmp-h" class="h2 m-0">{c.compareTitle}</h2>
+        {c.systems.map(([id, name, ex, pro, con, fit]) => (
+          <div class:list={['flex flex-col gap-2 rounded-2xl border-2 bg-white p-4', id === 'wifi' ? 'border-amber' : 'border-line']} data-sys={id}>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="m-0 text-[17px] font-bold">{name}</h3>
+              <span class="text-xs text-muted">{ex}</span>
+            </div>
+            <p class="m-0 text-sm leading-relaxed"><b>{c.good}</b> {pro}</p>
+            <p class="m-0 text-sm leading-relaxed"><b>{c.bad}</b> {con}</p>
+            <p class="m-0 text-[13px] text-muted">{fit}</p>
+          </div>
+        ))}
+      </section>
+    </div>
+  </div>
+
+  <script type="application/json" id="smart-recs" set:html={JSON.stringify(c.recs)} />
+</Layout>
+
+<script>
+  const recs: Record<string, [string, string]> = JSON.parse(document.getElementById('smart-recs')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-smart]')!;
+
+  function pick(f: FormData): string {
+    const goal = f.get('goal'), count = f.get('count'), prio = f.get('prio');
+    let p = 'wifi';
+    if (count !== 'malo' || goal === 'senzori' || goal === 'sve') p = 'zigbee';
+    if (prio === 'cena' && count === 'malo') p = 'tuya';
+    return p;
+  }
+
+  function update() {
+    const p = pick(new FormData(form));
+    document.querySelector('[data-rec-title]')!.textContent = recs[p][0];
+    document.querySelector('[data-rec-text]')!.textContent = recs[p][1];
+    document.querySelectorAll<HTMLElement>('[data-sys]').forEach((el) => {
+      el.classList.toggle('border-amber', el.dataset.sys === p);
+      el.classList.toggle('border-line', el.dataset.sys !== p);
+    });
+  }
+  form.addEventListener('change', update);
+  update();
+</script>

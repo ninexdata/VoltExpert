@@ -1,0 +1,246 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { type Lang, service, formatRsd } from '../data/prices';
+import { href } from '../i18n/ui';
+import { telHref, viberHref, PHONE_DISPLAY } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+// Expected lifespan: NAHB / Bank of America Home Equity, Study of Life Expectancy of Home Components (2007).
+const devices = [
+  { id: 'bojler', life: 11, repairs: ['grejacb', 'termostat'], name: { sr: 'Bojler', en: 'Water heater' } },
+  { id: 'ves', life: 10, repairs: ['grejacv'], name: { sr: 'Veš mašina', en: 'Washing machine' } },
+  { id: 'sporet', life: 13, repairs: ['kvar'], name: { sr: 'Električni šporet ili rerna', en: 'Electric stove or oven' } },
+].map((d) => ({ ...d, repairs: d.repairs.map((id) => ({ id, price: service(id)!.price, name: service(id)!.name[lang] })) }));
+
+const c = {
+  sr: {
+    title: 'Isplati li se popravka bojlera, veš mašine ili šporeta? | VoltExpert',
+    description: 'Uporedite cenu popravke bojlera, veš mašine ili šporeta sa cenom novog uređaja. Kalkulator po pravilu od 50% i očekivanom veku trajanja uređaja.',
+    h1: 'Isplati li se popravka?',
+    lead: 'Kada se pokvari bojler, veš mašina ili šporet, pitanje je da li popraviti stari ili kupiti nov. Unesite nekoliko podataka i dobićete okvirnu procenu po pravilu koje koriste organizacije za zaštitu potrošača.',
+    device: 'Uređaj',
+    age: 'Starost uređaja (godina)',
+    newPrice: 'Cena novog, sličnog uređaja (RSD)',
+    newPh: 'npr. 30000',
+    repair: 'Šta treba popraviti?',
+    part: 'Cena dela, ako je znate (RSD)',
+    partPh: 'npr. 3000',
+    repairCost: 'Procena popravke (rad i deo)',
+    labourNote: 'Rad je po mom cenovniku. Cenu dela Vam kažem unapred kada mi pošaljete model sa natpisne pločice.',
+    enterPrice: 'Unesite cenu novog uređaja da biste videli procenu.',
+    ok: 'Popravka ima smisla',
+    maybe: 'Granično, razmislite',
+    replace: 'Bolje je kupiti nov uređaj',
+    okText: 'Popravka košta manje od polovine cene novog uređaja, a uređaj nije pri kraju očekivanog veka.',
+    maybeText: 'Jedan od dva uslova nije povoljan. Popravka može da ima smisla ako je uređaj inače u dobrom stanju i ako nema drugih kvarova.',
+    replaceText: 'Popravka košta više od polovine cene novog uređaja, a uređaj je prešao polovinu očekivanog veka.',
+    share: (p: string) => `Popravka je ${p} cene novog uređaja.`,
+    lifeShare: (y: string, l: number) => `Uređaj je prešao ${y} očekivanog veka od oko ${l} godina.`,
+    call: 'Pozovite',
+    calc: 'Kalkulator cene',
+    viber: 'Pošaljite sliku pločice',
+    rulesTitle: 'Kako se računa',
+    rules: [
+      'Consumer Reports, američka neprofitna organizacija za testiranje proizvoda, savetuje da se na popravku ne troši više od 50% cene novog proizvoda.',
+      'Pravilo je dopunjeno očekivanim vekom trajanja: ako je uređaj prešao polovinu očekivanog veka, a popravka košta više od polovine cene novog, isplativije je kupiti nov.',
+      'Očekivani vek je preuzet iz studije američkog Nacionalnog udruženja graditelja kuća (NAHB) i služi samo kao orijentir. Stvarni vek zavisi od kvaliteta uređaja, tvrdoće vode i održavanja.',
+    ],
+    otherTitle: 'Šta još uzeti u obzir',
+    other: [
+      'Bezbednost: bojler koji curi, pucketa ili kome je zarđao kazan ne treba popravljati, nego zameniti.',
+      'Potrošnju: novi uređaj često troši manje struje, naročito kada se poredi sa uređajem starim više od deset godina.',
+      'Delove: za stare modele delovi se teže nalaze, pa i jeftina popravka može da kasni.',
+      'Garanciju: ako je uređaj još pod garancijom, popravku radi ovlašćeni servis prodavca.',
+    ],
+    sourcesTitle: 'Izvori',
+    lifeCol: 'Očekivani vek (NAHB)',
+    years: 'godina',
+  },
+  en: {
+    title: 'Is it worth repairing a water heater, washer or stove? | VoltExpert',
+    description: 'Compare the cost of repairing a water heater, washing machine or stove with the price of a new one. A calculator based on the 50% rule and the expected lifespan of appliances.',
+    h1: 'Repair or replace?',
+    lead: 'When a water heater, washing machine or stove breaks down, the question is whether to repair it or buy a new one. Enter a few details and you will get a rough answer based on the rule used by consumer organisations.',
+    device: 'Appliance',
+    age: 'Appliance age (years)',
+    newPrice: 'Price of a similar new appliance (RSD)',
+    newPh: 'e.g. 30000',
+    repair: 'What needs repairing?',
+    part: 'Part price, if you know it (RSD)',
+    partPh: 'e.g. 3000',
+    repairCost: 'Estimated repair (labour and part)',
+    labourNote: 'Labour is at my price list rates. I tell you the part price in advance once you send me the model from the rating plate.',
+    enterPrice: 'Enter the price of a new appliance to see the estimate.',
+    ok: 'Repair makes sense',
+    maybe: 'Borderline, think it over',
+    replace: 'Better to buy a new one',
+    okText: 'The repair costs less than half the price of a new appliance, and the appliance is not near the end of its expected life.',
+    maybeText: 'One of the two conditions is not favourable. A repair can still make sense if the appliance is otherwise in good condition and has no other faults.',
+    replaceText: 'The repair costs more than half the price of a new appliance, and the appliance is past half of its expected life.',
+    share: (p: string) => `The repair is ${p} of the price of a new appliance.`,
+    lifeShare: (y: string, l: number) => `The appliance has used ${y} of its expected life of about ${l} years.`,
+    call: 'Call',
+    calc: 'Price calculator',
+    viber: 'Send a photo of the plate',
+    rulesTitle: 'How it is calculated',
+    rules: [
+      'Consumer Reports, an American non-profit product testing organisation, advises not to spend more than 50% of the price of a new product on repairing an old one.',
+      'The rule is combined with the expected lifespan: if the appliance is past half of its expected life and the repair costs more than half the price of a new one, buying new is the better choice.',
+      'The expected lifespan comes from a study by the US National Association of Home Builders (NAHB) and is only a guide. Real life depends on quality, water hardness and maintenance.',
+    ],
+    otherTitle: 'What else to consider',
+    other: [
+      'Safety: a water heater that leaks, crackles or has a rusty tank should be replaced, not repaired.',
+      'Consumption: a new appliance often uses less electricity, especially compared to one over ten years old.',
+      'Parts: parts for old models are harder to find, so even a cheap repair can be delayed.',
+      'Warranty: if the appliance is still under warranty, the repair is done by the seller’s authorised service.',
+    ],
+    sourcesTitle: 'Sources',
+    lifeCol: 'Expected life (NAHB)',
+    years: 'years',
+  },
+}[lang];
+
+const data = { devices, t: { ok: c.ok, maybe: c.maybe, replace: c.replace, okText: c.okText, maybeText: c.maybeText, replaceText: c.replaceText, enterPrice: c.enterPrice,
+  share: c.share('{p}'), lifeShare: c.lifeShare('{y}', 0).replace(' 0 ', ' {l} ') } };
+---
+<Layout lang={lang} page="repair" title={c.title} description={c.description} crumbs={[{ label: lang === 'sr' ? 'Elektro vodič' : 'Electrical guide', href: href('guide', lang) }, { label: c.h1 }]}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-8 md:py-12">
+      <h1 class="m-0 text-[32px] font-extrabold leading-tight md:text-5xl">{c.h1}</h1>
+      <p class="m-0 max-w-3xl text-[15px] leading-relaxed text-soft md:text-lg">{c.lead}</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-8 py-6 md:grid-cols-[1fr_400px] md:items-start md:gap-12 md:py-10">
+    <form class="card flex min-w-0 flex-col gap-4 p-5" data-repair onsubmit="return false">
+      <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend class="mb-1.5 p-0 font-display text-lg font-bold">{c.device}</legend>
+        <div class="grid gap-2 sm:grid-cols-3">
+          {devices.map((d, i) => (
+            <label class="flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-line bg-white px-3 font-semibold has-checked:border-ink has-checked:bg-amber-soft">
+              <input type="radio" name="device" value={d.id} checked={i === 0} class="size-5 accent-ink" />{d.name[lang]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label class="flex flex-col gap-1.5 text-sm font-semibold">
+        {c.repair}
+        <select name="repair" class="min-h-[52px] w-full min-w-0 rounded-2xl border-2 border-line-2 bg-white px-3 text-base font-semibold" data-repair-type></select>
+      </label>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-1.5 text-sm font-semibold">
+          {c.age}
+          <input type="number" name="age" inputmode="numeric" min="0" max="40" step="1" value="6" class="min-h-[52px] rounded-2xl border-2 border-line-2 bg-white px-3 text-base font-semibold" />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-semibold">
+          {c.newPrice}
+          <input type="number" name="newPrice" inputmode="numeric" min="0" step="500" placeholder={c.newPh} class="min-h-[52px] rounded-2xl border-2 border-line-2 bg-white px-3 text-base font-semibold" />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">
+          {c.part}
+          <input type="number" name="part" inputmode="numeric" min="0" step="100" placeholder={c.partPh} class="min-h-[52px] rounded-2xl border-2 border-line-2 bg-white px-3 text-base font-semibold" />
+        </label>
+      </div>
+      <p class="m-0 text-[13px] leading-snug text-muted">{c.labourNote}</p>
+    </form>
+
+    <aside class="flex flex-col gap-3 rounded-[20px] bg-ink p-5 text-white md:sticky md:top-24">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="text-sm font-semibold text-soft">{c.repairCost}</span>
+        <b class="font-display text-xl text-white" data-repair-cost></b>
+      </div>
+      <div class="flex flex-col gap-2 rounded-2xl bg-ink-2 p-4" aria-live="polite">
+        <b class="font-display text-[22px] leading-tight text-amber" data-verdict>{c.enterPrice}</b>
+        <p class="m-0 text-sm leading-relaxed text-soft" data-verdict-text></p>
+        <p class="m-0 text-sm leading-relaxed text-soft" data-verdict-nums></p>
+      </div>
+      <a href={telHref} class="btn-amber font-bold"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+      <div class="grid grid-cols-2 gap-2">
+        <a href={viberHref} class="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-viber px-2 text-center text-sm font-semibold text-white no-underline"><Icon name="camera" size={16} />{c.viber}</a>
+        <a href={href('calc', lang) + '?cat=apar'} class="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-ink-line px-2 text-sm font-semibold text-white no-underline"><Icon name="calc" size={16} />{c.calc}</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="container-x grid gap-8 pb-10 md:grid-cols-2 md:gap-12">
+    <section class="flex flex-col gap-3" aria-labelledby="rules-h">
+      <h2 id="rules-h" class="h2 m-0">{c.rulesTitle}</h2>
+      <ul class="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-relaxed text-[#3d4450]">{c.rules.map((r) => <li>{r}</li>)}</ul>
+      <div class="card overflow-x-auto">
+        <table class="w-full border-collapse text-left text-[14px]">
+          <thead><tr class="bg-ink text-white"><th class="px-3 py-2.5">{c.device}</th><th class="px-3 py-2.5">{c.lifeCol}</th></tr></thead>
+          <tbody>{devices.map((d) => <tr class="border-t border-line"><td class="px-3 py-2.5">{d.name[lang]}</td><td class="px-3 py-2.5">{d.life} {c.years}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="flex flex-col gap-3" aria-labelledby="other-h">
+      <h2 id="other-h" class="h2 m-0">{c.otherTitle}</h2>
+      <ul class="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-relaxed text-[#3d4450]">{c.other.map((r) => <li>{r}</li>)}</ul>
+      <h2 class="m-0 mt-3 font-display text-lg font-bold">{c.sourcesTitle}</h2>
+      <ol class="m-0 flex flex-col gap-1.5 pl-5 text-sm leading-snug">
+        <li><a href="https://www.consumerreports.org/media-room/press-releases/2014/01/consumer-reports-offers-insights-on-when-to-repair-and-when-to-replace/" rel="noopener nofollow" target="_blank" class="text-ink underline">Consumer Reports, When to repair and when to replace (2014)</a></li>
+        <li><a href="https://standards.nsf.org/higherlogic/ws/public/download/348/NAHB%202007%20StudyUseful%20Life%20of%20Home%20Components.pdf" rel="noopener nofollow" target="_blank" class="text-ink underline">NAHB / Bank of America Home Equity, Study of Life Expectancy of Home Components (2007)</a></li>
+      </ol>
+      <p class="m-0 text-[13px] text-muted">{lang === 'sr' ? 'Izvori provereni 02.12.2026.' : 'Sources checked on 2 December 2026.'}</p>
+    </section>
+  </div>
+
+  <script type="application/json" id="repair-data" set:html={JSON.stringify(data)} />
+</Layout>
+
+<script>
+  type D = { id: string; life: number; repairs: { id: string; price: number; name: string }[] };
+  const data: { devices: D[]; t: Record<string, string> } = JSON.parse(document.getElementById('repair-data')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-repair]')!;
+  const sel = form.querySelector<HTMLSelectElement>('[data-repair-type]')!;
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const fmt = (n: number) => `${Math.round(n).toLocaleString('sr-RS')} RSD`;
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+  let currentDevice = '';
+
+  function fillRepairs(d: D) {
+    sel.replaceChildren(...d.repairs.map((r) => {
+      const o = document.createElement('option');
+      o.value = r.id; o.textContent = `${r.name} (${fmt(r.price)})`;
+      return o;
+    }));
+  }
+
+  function update() {
+    const f = new FormData(form);
+    const d = data.devices.find((x) => x.id === f.get('device'))!;
+    if (d.id !== currentDevice) { currentDevice = d.id; fillRepairs(d); }
+    const labour = d.repairs.find((r) => r.id === sel.value)?.price ?? d.repairs[0].price;
+    const part = Math.max(0, Number(f.get('part')) || 0);
+    const age = Math.max(0, Number(f.get('age')) || 0);
+    const newPrice = Math.max(0, Number(f.get('newPrice')) || 0);
+    const cost = labour + part;
+    $('[data-repair-cost]').textContent = fmt(cost);
+
+    const verdict = $('[data-verdict]');
+    if (!newPrice) {
+      verdict.textContent = data.t.enterPrice;
+      $('[data-verdict-text]').textContent = '';
+      $('[data-verdict-nums]').textContent = '';
+      return;
+    }
+    const costShare = cost / newPrice;
+    const lifeShare = age / d.life;
+    const expensive = costShare > 0.5;
+    const old = lifeShare >= 0.5;
+    const key = expensive && old ? 'replace' : expensive || lifeShare >= 1 ? 'maybe' : 'ok';
+    verdict.textContent = data.t[key];
+    verdict.className = `font-display text-[22px] leading-tight ${key === 'ok' ? 'text-[#7ed17f]' : key === 'maybe' ? 'text-amber' : 'text-[#ff8a80]'}`;
+    $('[data-verdict-text]').textContent = data.t[key + 'Text'];
+    $('[data-verdict-nums]').textContent = `${data.t.share.replace('{p}', pct(costShare))} ${data.t.lifeShare.replace('{y}', pct(Math.min(lifeShare, 9.99))).replace('{l}', String(d.life))}`;
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+</script>

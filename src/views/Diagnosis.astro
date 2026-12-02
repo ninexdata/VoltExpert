@@ -1,0 +1,168 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import type { Lang } from '../data/prices';
+import { href } from '../i18n/ui';
+import { telHref } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const c = {
+  sr: {
+    title: 'Šta je kvar na struji? Provera u tri pitanja | VoltExpert',
+    description: 'Odgovorite na tri pitanja i saznajte koliko je kvar na električnoj instalaciji hitan, šta je verovatan uzrok i šta da uradite dok električar ne stigne.',
+    h1: 'Šta je kvar?',
+    step: 'Pitanje {n} od 3',
+    back: 'Prethodno pitanje',
+    restart: 'Počnite ponovo',
+    call: 'Pozovite',
+    book: 'Izračunajte cenu i zakažite',
+    bring: 'Šta ću poneti:',
+    disclaimer: 'Ovo je okvirna procena na osnovu Vaših odgovora i ne zamenjuje pregled. Ako sumnjate na bilo kakvu opasnost, spustite glavni osigurač.',
+    noJs: 'Za ovu proveru potreban je JavaScript. Pozovite me i opišite šta se dešava.',
+    questions: [
+      { q: 'Šta se dešava?', o: [['deo', 'Nema struje u delu stana'], ['izbacuje', 'Izbacuje osigurač'], ['aparat', 'Ne radi bojler, šporet ili veš mašina'], ['svetlo', 'Svetlo treperi ili ne radi']] },
+      { q: 'Kada je počelo?', o: [['novo', 'Kada sam uključio neki uređaj'], ['samo', 'Samo od sebe'], ['kisa', 'Posle kiše ili kada se prosula voda'], ['ne', 'Ne znam']] },
+      { q: 'Da li čujete pucketanje ili osećate miris paljevine?', o: [['da', 'Da'], ['ne', 'Ne']] },
+    ],
+    results: {
+      levels: { danger: 'OPASNO', urgent: 'HITNO', wait: 'MOŽE DA SAČEKA' },
+      danger: ['Odmah spustite glavni osigurač', 'Pucketanje i miris paljevine znače da se nešto u instalaciji pregreva ili gori. Ne koristite ništa u toj prostoriji i pozovite me.'],
+      wet: ['Voda i struja: ne uključujte ponovo', 'Ostavite osigurač spušten dok se mesto ne osuši i dok ga ne pregledam.'],
+      base: {
+        deo: ['Verovatno je izbacio osigurač ili je spoj olabavljen', 'Pogledajte u tabli da li je neki osigurač spušten. Ako ga podignete i ponovo izbaci, nemojte ga više dizati.', 'automatske osigurače, kleme i merni instrument'],
+        izbacuje: ['Verovatno je preopterećenje ili je kvar na jednom uređaju', 'Isključite iz utičnica sve uređaje u toj prostoriji i pokušajte jednom. Ako osigurač drži, uključujte uređaje jedan po jedan.', 'osigurače, FID sklopku i merač izolacije'],
+        aparat: ['Verovatno je kvar na grejaču, termostatu ili priključku', 'Isključite uređaj iz struje. Ako mi pošaljete sliku natpisne pločice uređaja, poneću odgovarajući deo.', 'grejač i termostat za Vaš model, ako mi pošaljete sliku pločice'],
+        svetlo: ['Verovatno je u pitanju sijalica, grlo ili prekidač', 'Probajte sa drugom sijalicom. Ako i dalje treperi, problem je u grlu, prekidaču ili spoju.', 'grla, prekidače i LED drajver'],
+      },
+    },
+  },
+  en: {
+    title: 'What is the electrical fault? A three-question check | VoltExpert',
+    description: 'Answer three questions to find out how urgent the electrical fault is, what the likely cause is and what to do until the electrician arrives.',
+    h1: 'What is the fault?',
+    step: 'Question {n} of 3',
+    back: 'Previous question',
+    restart: 'Start again',
+    call: 'Call',
+    book: 'Get a price and book',
+    bring: 'What I will bring:',
+    disclaimer: 'This is a rough estimate based on your answers and does not replace an inspection. If you suspect any danger, switch off the main breaker.',
+    noJs: 'This check needs JavaScript. Call me and describe what is happening.',
+    questions: [
+      { q: 'What is happening?', o: [['deo', 'No power in part of the flat'], ['izbacuje', 'A breaker keeps tripping'], ['aparat', 'The water heater, stove or washer is not working'], ['svetlo', 'A light flickers or does not work']] },
+      { q: 'When did it start?', o: [['novo', 'When I switched on an appliance'], ['samo', 'By itself'], ['kisa', 'After rain or a water spill'], ['ne', 'I do not know']] },
+      { q: 'Do you hear crackling or smell burning?', o: [['da', 'Yes'], ['ne', 'No']] },
+    ],
+    results: {
+      levels: { danger: 'DANGER', urgent: 'URGENT', wait: 'CAN WAIT' },
+      danger: ['Switch off the main breaker now', 'Crackling and a burning smell mean something in the wiring is overheating or burning. Do not use anything in that room and call me.'],
+      wet: ['Water and electricity: do not switch it back on', 'Leave the breaker down until the area is dry and I have checked it.'],
+      base: {
+        deo: ['Probably a tripped breaker or a loose connection', 'Check the fuse board for a breaker that is down. If you lift it and it trips again, leave it down.', 'circuit breakers, terminals and a tester'],
+        izbacuje: ['Probably an overload or a fault in one appliance', 'Unplug every appliance in that room and try once. If the breaker holds, plug the appliances back in one at a time.', 'breakers, an RCD and an insulation tester'],
+        aparat: ['Probably the heating element, thermostat or connection', 'Unplug the appliance. If you send me a photo of its rating plate, I will bring the right part.', 'an element and thermostat for your model, if you send me a photo of the plate'],
+        svetlo: ['Probably the bulb, lamp holder or switch', 'Try another bulb. If it still flickers, the problem is in the holder, the switch or a connection.', 'lamp holders, switches and an LED driver'],
+      },
+    },
+  },
+}[lang];
+---
+<Layout lang={lang} page="diag" title={c.title} description={c.description}>
+  <section class="bg-ink text-white">
+    <div class="container-x flex flex-col gap-3 py-6 md:max-w-2xl md:py-10">
+      <h1 class="m-0 text-[28px] font-extrabold leading-tight md:text-4xl">{c.h1}</h1>
+      <div class="grid grid-cols-3 gap-1.5" aria-hidden="true" data-bars>
+        <span class="h-1.5 rounded bg-ink-line"></span><span class="h-1.5 rounded bg-ink-line"></span><span class="h-1.5 rounded bg-ink-line"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x flex flex-col gap-3 py-6 md:max-w-2xl md:py-10" data-diag>
+    <noscript><p class="card m-0 p-4">{c.noJs}</p></noscript>
+    {c.questions.map((q, i) => (
+      <fieldset class="m-0 flex flex-col gap-3 border-0 p-0" data-q={i} hidden>
+        <p class="m-0 text-[13px] font-semibold text-muted">{c.step.replace('{n}', String(i + 1))}</p>
+        <legend class="sr-only">{q.q}</legend>
+        <h2 class="m-0 text-[22px] font-bold leading-snug" aria-hidden="true">{q.q}</h2>
+        {q.o.map(([value, label]) => (
+          <button type="button" data-answer={value} class="flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line-2 bg-white px-4 py-3 text-left text-base font-semibold text-ink hover:border-ink">
+            <span>{label}</span><Icon name="chevron-right" size={18} />
+          </button>
+        ))}
+        {i > 0 && <button type="button" data-back class="min-h-[44px] cursor-pointer self-start border-0 bg-transparent px-1 text-[15px] font-semibold text-ink underline">{c.back}</button>}
+      </fieldset>
+    ))}
+
+    <div class="flex flex-col gap-3" data-result hidden>
+      <section class="flex flex-col gap-2.5 rounded-2xl border p-5" data-result-box tabindex="-1">
+        <span class="self-start rounded-md bg-ink px-2 py-1 text-xs font-extrabold tracking-wide text-white" data-r-level></span>
+        <h2 class="m-0 text-[22px] font-bold leading-snug" data-r-title></h2>
+        <p class="m-0 text-[15px] leading-relaxed" data-r-text></p>
+        <p class="m-0 text-sm leading-relaxed"><b>{c.bring}</b> <span data-r-bring></span></p>
+      </section>
+      <a href={telHref} class="btn-amber min-h-[56px] text-[17px] font-bold"><Icon name="phone" />{c.call}</a>
+      <a href={href('calc', lang)} class="btn-dark"><Icon name="calc" />{c.book}</a>
+      <p class="m-1 text-xs leading-relaxed text-muted">{c.disclaimer}</p>
+      <button type="button" data-restart class="min-h-[44px] cursor-pointer self-start border-0 bg-transparent px-1 text-[15px] font-semibold text-ink underline">{c.restart}</button>
+    </div>
+  </div>
+
+  <script type="application/json" id="diag-results" set:html={JSON.stringify(c.results)} />
+</Layout>
+
+<script>
+  type Results = {
+    levels: Record<'danger' | 'urgent' | 'wait', string>;
+    danger: [string, string];
+    wet: [string, string];
+    base: Record<string, [string, string, string]>;
+  };
+  const R: Results = JSON.parse(document.getElementById('diag-results')!.textContent!);
+  const root = document.querySelector<HTMLElement>('[data-diag]')!;
+  const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-q]')];
+  const bars = [...document.querySelectorAll<HTMLElement>('[data-bars] span')];
+  const resultEl = root.querySelector<HTMLElement>('[data-result]')!;
+  let answers: string[] = [];
+
+  function show(moveFocus = true) {
+    const step = answers.length;
+    steps.forEach((f, i) => (f.hidden = i !== step));
+    bars.forEach((b, i) => (b.style.background = i < step ? '#ffab11' : ''));
+    resultEl.hidden = step < steps.length;
+    if (step < steps.length) {
+      if (moveFocus) steps[step].querySelector<HTMLElement>('button[data-answer]')?.focus({ preventScroll: true });
+      return;
+    }
+    const [what, when, smell] = answers;
+    const base = R.base[what];
+    let level: keyof Results['levels'] = what === 'izbacuje' || what === 'deo' ? 'urgent' : 'wait';
+    let title = base[0];
+    let text = base[1];
+    let bg = '#ffffff', border = '#e4e0d8';
+    if (smell === 'da') {
+      level = 'danger'; [title, text] = R.danger; bg = '#fdecea'; border = '#f3b7b1';
+    } else if (when === 'kisa') {
+      level = 'urgent'; title = R.wet[0]; text = `${R.wet[1]} ${base[1]}`; bg = '#fff4dc'; border = '#f5d38a';
+    }
+    const box = resultEl.querySelector<HTMLElement>('[data-result-box]')!;
+    box.style.background = bg;
+    box.style.borderColor = border;
+    box.querySelector('[data-r-level]')!.textContent = R.levels[level];
+    box.querySelector('[data-r-title]')!.textContent = title;
+    box.querySelector('[data-r-text]')!.textContent = text;
+    box.querySelector('[data-r-bring]')!.textContent = base[2];
+    box.focus({ preventScroll: true });
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const ans = t.closest<HTMLElement>('[data-answer]');
+    if (ans) { answers.push(ans.dataset.answer!); show(); return; }
+    if (t.closest('[data-back]')) { answers.pop(); show(); return; }
+    if (t.closest('[data-restart]')) { answers = []; show(); }
+  });
+
+  show(false);
+</script>

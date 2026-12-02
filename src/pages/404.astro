@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href } from '../i18n/ui';
+---
+<Layout lang="sr" page="home" title="Stranica ne postoji | VoltExpert" description="Stranica ne postoji." noindex>
+  <div class="container-x flex flex-col items-start gap-4 py-16">
+    <h1 class="m-0 text-3xl font-extrabold">Stranica ne postoji</h1>
+    <p class="m-0 text-muted">Link je možda zastareo. Page not found.</p>
+    <a href={href('home', 'sr')} class="btn-amber font-bold">Na početnu</a>
+  </div>
+</Layout>

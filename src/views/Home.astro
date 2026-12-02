@@ -1,0 +1,352 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import GuideCard from '../components/GuideCard.astro';
+import MunicipalitySelect from '../components/MunicipalitySelect.astro';
+import { type Lang, municipalities, formatRsd, fromPrice, service, DIAGNOSTIC_FEE, NEW_WIRING } from '../data/prices';
+import { href } from '../i18n/ui';
+import { telHref, viberHref, STATUS, PHONE_DISPLAY, HOURS } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const inspection = service('pregled')!;
+const fault = service('kvar')!;
+const from = (n: number) => (lang === 'sr' ? `od ${formatRsd(n)}` : `from ${formatRsd(n)}`);
+
+const c = {
+  sr: {
+    title: 'Električar Beograd: kvarovi, table, bojleri i nove instalacije | VoltExpert',
+    description: 'Električar za domaćinstva u Beogradu. Kvarovi, utičnice, table i FID sklopke, bojleri, nove instalacije i smart home. Cenu znate pre početka rada, dolazak je uračunat.',
+    eyebrow: 'Električar za domaćinstva u Beogradu',
+    h1: 'Javljam se odmah. Dolazim kad kažem.',
+    lead: 'Cenu znate pre nego što počnem, a ako nešto otkaže zbog mog rada, dolazim ponovo i popravljam bez naplate.',
+    call: 'Pozovite',
+    viber: 'Pišite na Viber',
+    photo: 'Pošaljite sliku kvara',
+    trust: [
+      ['Cena unapred', 'Tačnu cenu znate pre početka rada'],
+      ['Bez troška', 'Za ispravku, ako je greška u mom radu'],
+      ['Čisto', 'Radim u navlakama i posle sebe počistim'],
+    ],
+    sosTitle: 'Varniči, miriše na paljevinu ili nema struje?',
+    sosText: 'Pogledajte šta da uradite odmah, korak po korak',
+    quickTitle: 'Brzo do odgovora',
+    quick: { calc: 'Izračunajte cenu za pola minuta', diag: 'Šta je kvar? Odgovorite na tri pitanja', photo: 'Pošaljite sliku kvara na Viber', smart: 'Pametna kuća: šta Vam zaista treba?' },
+    pkgBadge: 'PAKET',
+    pkgTitle: 'Kupujete stan ili se useljavate?',
+    pkgText: 'Pregledam tablu, FID sklopku, utičnice, uzemljenje i opterećenje, a zatim Vam šaljem kratak izveštaj u PDF-u: šta je ispravno, šta je hitno, šta može da sačeka i koliko košta.',
+    pkgSize: 'za stan do 80 m²',
+    pkgCta: 'Izračunajte cenu i zakažite pregled',
+    wirTitle: 'Nova instalacija u stanu',
+    wirText: 'Kompletna nova instalacija, od rasporeda utičnica do nove table, sa fotografijama svih vodova pre zatvaranja zidova.',
+    wirFrom: (n: string) => `od ${n} po m²`,
+    wirCta: 'Izračunajte okvirnu cenu',
+    servicesTitle: 'Šta radim',
+    services: [
+      ['Kvarovi i hitne intervencije', 'Nestala je struja ili osigurač stalno izbacuje', from(fault.price), 'sos'],
+      ['Utičnice, prekidači i rasveta', 'Zamena, lusteri, LED rasveta i ventilatori', from(fromPrice('inst')), 'inst'],
+      ['Nova utičnica na novom mestu', 'Utičnica tamo gde je ranije nije bilo, novi strujni krugovi i trofazni vodovi', from(fromPrice('novo')), 'novo'],
+      ['Table i FID sklopke', 'FID, osigurači i zamena stare table', from(fromPrice('tabla')), 'tabla'],
+      ['Bojleri, šporeti i veš mašine', 'Grejači, termostati i priključenje', from(fromPrice('apar')), 'apar'],
+      ['Pametna kuća i LED', 'Wi-Fi prekidači, senzori i pametna zvona', from(fromPrice('smart')), 'smart'],
+      ['Električni alat i motori', 'Brusilice, bušilice i agregati', 'cena na upit', 'call'],
+    ],
+    guideTitle: 'Elektro vodič',
+    guideLead: 'Kratki i jasni odgovori na pitanja koja ljudi najčešće postavljaju o struji u stanu.',
+    guideAll: 'Svi članci',
+    stepsTitle: 'Kako radim',
+    steps: [
+      ['Javite se', 'Pozovite me, pišite na Viber ili zakažite termin. Ako mi pošaljete sliku kvara, poneću pravi deo i nećete čekati drugi dolazak.'],
+      ['Procena i cena', 'Pre početka rada kažem Vam tačnu cenu, pa na kraju nema iznenađenja.'],
+      ['Posao i odgovornost', 'Uradim posao, proverim da sve radi i odgovaram za svoj rad. Radim u navlakama za obuću, a posle posla usisam i počistim.'],
+    ],
+    zonesTitle: 'Da li dolazim u Vaš kraj?',
+    zonesLead: 'Polazim iz Žarkova, pa za opštine u blizini nema doplate za dolazak. Izaberite svoju opštinu i odmah ćete videti uslove.',
+    zonesPick: 'Vaša opština',
+    zoneNone: 'Izaberite opštinu iz liste.',
+    zoneFree: (a: string) => `${a}: dolazim, bez doplate za dolazak.`,
+    zoneFee: (a: string, fee: string) => `${a}: dolazim, uz doplatu za udaljenost od ${fee}.`,
+    zoneFar: (a: string) => `${a}: dolazak dogovaramo telefonom, jer zavisi od mesta i termina.`,
+    zoneOther: 'Ako Vaše mesto nije na listi, pozovite me i dogovorićemo se.',
+    faqTitle: 'Česta pitanja',
+    faq: [
+      ['Da li naplaćujete dolazak?', `Dolazak je uračunat u cenu posla. Ako posle pregleda odlučite da ne radimo, plaćate samo dijagnostiku od ${formatRsd(DIAGNOSTIC_FEE)}.`],
+      ['Ko kupuje materijal?', 'Sitan materijal, kao što su utičnice, osigurači i kleme, mogu da ponesem i naplatim po računu iz radnje. Skuplje delove, kao što su bojler ili tabla, možete kupiti i sami, a ja Vam unapred kažem tačno šta da uzmete.'],
+      ['Šta ako nešto otkaže posle mog rada?', 'Ako je uzrok moj rad, dolazim i ispravljam bez naplate. Za delove koje sam ja nabavio i ugradio važe zakonska prava od dve godine. Za delove koje ste sami kupili odgovaram za ugradnju, a reklamacija za sam deo ide prodavcu.'],
+      ['Koliko brzo možete da dođete?', 'Hitne slučajeve rešavam istog dana kad god mogu, a dogovaramo ih telefonom. Ostale poslove radim u terminu koji zajedno izaberemo.'],
+      ['Kako da znam šta je urađeno?', 'Posle posla Vam ukratko kažem šta je urađeno i koji delovi su ugrađeni, a za veće poslove šaljem i fotografije.'],
+    ],
+    contactTitle: 'Javite se',
+    contactText: 'Najbrže je da me pozovete ili mi pišete na Viber. Pošaljite sliku kvara i napišite u kojoj ste opštini, pa odmah dogovaramo termin.',
+  },
+  en: {
+    title: 'Electrician in Belgrade: faults, fuse boards, water heaters and new wiring | VoltExpert',
+    description: 'Electrician for homes in Belgrade. Faults, sockets, fuse boards and RCDs, water heaters, new wiring and smart home. You know the price before work starts, call-out included.',
+    eyebrow: 'Electrician for homes in Belgrade',
+    h1: 'I answer right away. I arrive when I say.',
+    lead: 'You know the price before I start, and if something fails because of my work, I come back and fix it free of charge.',
+    call: 'Call',
+    viber: 'Message on Viber',
+    photo: 'Send a photo of the fault',
+    trust: [
+      ['Price first', 'You know the exact price before work starts'],
+      ['No charge', 'For fixes, if the fault is in my work'],
+      ['Clean', 'I wear shoe covers and clean up after myself'],
+    ],
+    sosTitle: 'Sparks, burning smell or no power?',
+    sosText: 'See what to do right now, step by step',
+    quickTitle: 'Quick answers',
+    quick: { calc: 'Get a price in half a minute', diag: 'What is the fault? Answer three questions', photo: 'Send a photo of the fault on Viber', smart: 'Smart home: what do you really need?' },
+    pkgBadge: 'PACKAGE',
+    pkgTitle: 'Buying or moving into a flat?',
+    pkgText: 'I check the fuse board, RCD, sockets, earthing and load, then send you a short PDF report: what is fine, what is urgent, what can wait and what it costs.',
+    pkgSize: 'for a flat up to 80 m²',
+    pkgCta: 'Get a price and book an inspection',
+    wirTitle: 'New wiring for your flat',
+    wirText: 'Complete new wiring, from the socket layout to a new fuse board, with photos of every cable run before the walls are closed.',
+    wirFrom: (n: string) => `from ${n} per m²`,
+    wirCta: 'Get an estimate',
+    servicesTitle: 'What I do',
+    services: [
+      ['Faults and emergencies', 'The power is out or a breaker keeps tripping', from(fault.price), 'sos'],
+      ['Sockets, switches and lighting', 'Replacement, chandeliers, LED lighting and fans', from(fromPrice('inst')), 'inst'],
+      ['A new socket in a new place', 'A socket where there was none before, new circuits and three-phase lines', from(fromPrice('novo')), 'novo'],
+      ['Fuse boards and RCDs', 'RCDs, breakers and replacing old boards', from(fromPrice('tabla')), 'tabla'],
+      ['Water heaters, stoves and washers', 'Elements, thermostats and connection', from(fromPrice('apar')), 'apar'],
+      ['Smart home and LED', 'Wi-Fi switches, sensors and smart doorbells', from(fromPrice('smart')), 'smart'],
+      ['Power tools and motors', 'Grinders, drills and generators', 'price on request', 'call'],
+    ],
+    guideTitle: 'Electrical guide',
+    guideLead: 'Short, clear answers to the questions people ask most about electricity at home. The articles are in Serbian.',
+    guideAll: 'All articles',
+    stepsTitle: 'How I work',
+    steps: [
+      ['Get in touch', 'Call me, send a Viber message or book a time. If you send me a photo of the fault, I bring the right part and you do not wait for a second visit.'],
+      ['Check and price', 'I tell you the exact price before starting, so there are no surprises at the end.'],
+      ['The job and responsibility', 'I do the job, check that everything works and stand behind my work. I wear shoe covers and vacuum and clean up after the job.'],
+    ],
+    zonesTitle: 'Do I come to your area?',
+    zonesLead: 'I start from Žarkovo, so there is no call-out surcharge for nearby municipalities. Choose yours to see the terms right away.',
+    zonesPick: 'Your municipality',
+    zoneNone: 'Choose a municipality from the list.',
+    zoneFree: (a: string) => `${a}: yes, with no call-out surcharge.`,
+    zoneFee: (a: string, fee: string) => `${a}: yes, with a distance surcharge of ${fee}.`,
+    zoneFar: (a: string) => `${a}: visits are arranged by phone, depending on the place and time.`,
+    zoneOther: 'If your place is not on the list, call me and we will work it out.',
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      ['Do you charge for the call-out?', `The call-out is included in the job price. If you decide not to go ahead after the inspection, you only pay the diagnosis fee of ${formatRsd(DIAGNOSTIC_FEE)}.`],
+      ['Who buys the materials?', 'I can bring small parts such as sockets, breakers and terminals and charge them at the shop receipt price. You can buy bigger items such as a water heater or a fuse board yourself, and I tell you in advance exactly what to get.'],
+      ['What if something fails after the job?', 'If my work caused it, I come back and fix it free of charge. Parts I supplied and installed carry the statutory two-year rights. For parts you bought yourself I am responsible for the installation, and claims for the part itself go to the seller.'],
+      ['How fast can you come?', 'Emergencies the same day whenever I can, arranged by phone. Other jobs at a time we choose together.'],
+      ['How do I know what was done?', 'After the job I briefly tell you what was done and which parts were installed, and for bigger jobs I also send photos.'],
+    ],
+    contactTitle: 'Get in touch',
+    contactText: 'The fastest way is to call me or send a Viber message. Send a photo of the fault and tell me your municipality, and we will agree on a time right away.',
+  },
+}[lang];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+
+const guide = (await getCollection('vodic')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'sr-Latn'));
+const zoneTexts = {
+  none: c.zoneNone,
+  ...Object.fromEntries(municipalities.map((m) => [m.name, m.zone === 0 ? c.zoneFar(m.name) : m.fee ? c.zoneFee(m.name, formatRsd(m.fee)) : c.zoneFree(m.name)])),
+};
+---
+<Layout lang={lang} page="home" title={c.title} description={c.description} schema={[faqSchema]}>
+  <section class="bg-ink text-white">
+    <div class="container-x grid gap-8 pb-8 pt-4 md:grid-cols-[1.3fr_1fr] md:items-center md:py-16">
+      <div class="flex flex-col gap-4">
+        {STATUS && (
+          <p class="m-0 flex items-center gap-2 self-start rounded-full bg-ink-2 px-3 py-2 text-[13px] font-medium">
+            <span class="size-2 rounded-full bg-[#4caf50]"></span>{STATUS[lang]}
+          </p>
+        )}
+        <p class="m-0 text-sm font-bold uppercase tracking-wider text-amber">{c.eyebrow}</p>
+        <h1 class="m-0 text-[38px] font-extrabold leading-[1.05] tracking-[-0.5px] md:text-6xl">{c.h1}</h1>
+        <p class="m-0 text-base leading-relaxed text-soft md:text-lg">{c.lead}</p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <a href={telHref} class="btn-amber min-h-[56px] text-lg font-bold"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href={viberHref} class="btn-ink2 text-[15px]">{c.viber}</a>
+          <a href={viberHref} class="btn-ink2 text-[15px]">{c.photo}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-line bg-white">
+    <ul class="container-x my-0 grid list-none grid-cols-3 gap-2 py-4 md:py-6">
+      {c.trust.map(([title, text]) => (
+        <li class="flex flex-col gap-1">
+          <b class="font-display text-[15px] md:text-lg">{title}</b>
+          <span class="text-xs leading-snug text-muted md:text-sm">{text}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="container-x flex flex-col gap-8 py-6 md:gap-12 md:py-12">
+    <a href={href('sos', lang)} class="flex items-center gap-3.5 rounded-2xl border border-[#f3b7b1] bg-danger-soft p-4 text-[#7f1d1d] no-underline">
+      <span class="flex size-11 flex-none items-center justify-center rounded-xl bg-danger text-white"><Icon name="bolt" size={22} /></span>
+      <span class="flex flex-col gap-0.5"><b class="text-[15px]">{c.sosTitle}</b><span class="text-sm">{c.sosText}</span></span>
+    </a>
+
+    <section class="flex flex-col gap-3" aria-labelledby="quick-h">
+      <h2 id="quick-h" class="h2 m-0">{c.quickTitle}</h2>
+      <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        {[
+          { href: href('calc', lang), icon: 'calc', label: c.quick.calc, main: true },
+          { href: href('diag', lang), icon: 'search', label: c.quick.diag, main: false },
+          { href: viberHref, icon: 'camera', label: c.quick.photo, main: false },
+          { href: href('smart', lang), icon: 'home', label: c.quick.smart, main: false },
+        ].map((q) => (
+          <a href={q.href} class:list={['group flex min-h-[132px] flex-col justify-between rounded-2xl p-4 text-ink no-underline shadow-[0_2px_0_rgba(18,22,28,0.08)] transition active:translate-y-px', q.main ? 'bg-amber' : 'border border-line-2 bg-white hover:border-ink']}>
+            <span class="flex items-start justify-between">
+              <Icon name={q.icon as any} size={26} />
+              <span class:list={['flex size-8 items-center justify-center rounded-full', q.main ? 'bg-ink text-amber' : 'bg-ink text-white']}><Icon name="chevron-right" size={18} /></span>
+            </span>
+            <b class="text-[15px] leading-snug">{q.label}</b>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <section class="flex flex-col justify-between gap-4 rounded-[20px] bg-ink p-5 text-white md:p-7" aria-labelledby="pkg-h">
+        <div class="flex flex-col gap-2.5">
+          <span class="self-start rounded-md bg-amber px-2 py-1 text-xs font-bold text-ink">{c.pkgBadge}</span>
+          <h2 id="pkg-h" class="m-0 text-[22px] font-bold leading-tight md:text-[28px]">{c.pkgTitle}</h2>
+          <p class="m-0 text-[15px] leading-relaxed text-soft">{c.pkgText}</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <div class="flex items-baseline justify-between gap-3">
+            <b class="font-display text-[26px] text-amber">{formatRsd(inspection.price)}</b>
+            <span class="text-[13px] text-[#a9b0ba]">{c.pkgSize}</span>
+          </div>
+          <a href={href('calc', lang) + '?cat=pregled&pregled=1'} class="btn-amber font-bold">{c.pkgCta}</a>
+        </div>
+      </section>
+      <section class="flex flex-col justify-between gap-4 rounded-[20px] border-2 border-ink bg-white p-5 md:p-7" aria-labelledby="wir-h">
+        <div class="flex flex-col gap-2.5">
+          <span class="self-start rounded-md bg-ink px-2 py-1 text-xs font-bold text-amber">{c.pkgBadge}</span>
+          <h2 id="wir-h" class="m-0 text-[22px] font-bold leading-tight md:text-[28px]">{c.wirTitle}</h2>
+          <p class="m-0 text-[15px] leading-relaxed text-[#3d4450]">{c.wirText}</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <b class="font-display text-[22px]">{c.wirFrom(formatRsd(NEW_WIRING.labourPerM2))}</b>
+          <a href={href('wiring', lang)} class="btn-dark font-bold">{c.wirCta}<Icon name="chevron-right" size={18} /></a>
+        </div>
+      </section>
+    </div>
+
+    <section id="usluge" class="flex scroll-mt-20 flex-col gap-3" aria-labelledby="srv-h">
+      <h2 id="srv-h" class="h2 m-0">{c.servicesTitle}</h2>
+      <ul class="card m-0 grid list-none p-0 md:grid-cols-2">
+        {c.services.map(([title, text, price, target], i) => (
+          <li class="border-b border-[#efece6] md:odd:border-r">
+            <a href={target === 'sos' ? href('sos', lang) : target === 'call' ? telHref : href('calc', lang) + '?cat=' + target} class="flex min-h-[64px] items-center gap-3 px-4 py-3.5 text-ink no-underline hover:bg-paper active:bg-paper">
+              <span class="flex size-9 flex-none items-center justify-center rounded-[10px] bg-amber-soft font-display text-[15px] font-extrabold text-amber-ink">{i + 1}</span>
+              <span class="flex flex-1 flex-col gap-0.5"><b class="text-[15px]">{title}</b><span class="text-[13px] text-muted">{text}</span></span>
+              <span class="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-soft px-2.5 py-1.5 text-[13px] font-semibold text-amber-ink">{price}<Icon name="chevron-right" size={14} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="guide-h">
+      <div class="flex items-end justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h2 id="guide-h" class="h2 m-0">{c.guideTitle}</h2>
+          <p class="m-0 text-sm text-muted md:text-[15px]">{c.guideLead}</p>
+        </div>
+        <a href={href('guide', lang)} class="flex-none text-sm font-semibold text-ink underline">{c.guideAll}</a>
+      </div>
+      <div class="-mx-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0" data-guide-row>
+        {guide.map((a) => <GuideCard slug={a.id} title={a.data.title} card={a.data.card} icon={a.data.icon} topic={a.data.topic} quarters={a.data.quarters} compact />)}
+      </div>
+    </section>
+
+    <div class="grid gap-8 md:grid-cols-2 md:gap-12">
+      <section class="flex flex-col gap-3" aria-labelledby="steps-h">
+        <h2 id="steps-h" class="h2 m-0">{c.stepsTitle}</h2>
+        <ol class="m-0 flex list-none flex-col gap-3.5 p-0">
+          {c.steps.map(([title, text], i) => (
+            <li class="flex items-start gap-3.5">
+              <span class="flex size-8 flex-none items-center justify-center rounded-full bg-ink font-display font-extrabold text-amber">{i + 1}</span>
+              <span class="flex flex-col gap-0.5"><b>{title}</b><span class="text-sm leading-relaxed text-muted">{text}</span></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-labelledby="zones-h">
+        <h2 id="zones-h" class="h2 m-0">{c.zonesTitle}</h2>
+        <p class="m-0 text-[15px] leading-relaxed text-[#3d4450]">{c.zonesLead}</p>
+        <MunicipalitySelect lang={lang} id="home-muni" label={c.zonesPick} />
+        <div class="card flex flex-col gap-1.5 p-4">
+          <b data-zone-result aria-live="polite">{c.zoneNone}</b>
+          <span class="text-sm text-muted">{c.zoneOther}</span>
+        </div>
+        <script type="application/json" id="zone-texts" set:html={JSON.stringify(zoneTexts)} />
+      </section>
+    </div>
+
+    <section class="flex flex-col gap-2.5" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="h2 m-0">{c.faqTitle}</h2>
+      {c.faq.map(([q, a], i) => (
+        <details class="card group" open={i === 0}>
+          <summary class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold">
+            <span>{q}</span><span aria-hidden="true" class="text-xl group-open:hidden">+</span><span aria-hidden="true" class="hidden text-xl group-open:inline">−</span>
+          </summary>
+          <p class="m-0 px-4 pb-4 text-sm leading-relaxed text-[#3d4450]">{a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section id="kontakt" class="flex scroll-mt-20 flex-col gap-3 rounded-[20px] bg-white p-5 ring-1 ring-line md:p-8" aria-labelledby="contact-h">
+      <h2 id="contact-h" class="h2 m-0">{c.contactTitle}</h2>
+      <p class="m-0 text-[15px] leading-relaxed text-[#3d4450]">{c.contactText}</p>
+      {HOURS && <p class="m-0 text-sm text-muted">{HOURS[lang]}</p>}
+      <div class="grid gap-2.5 sm:grid-cols-2 md:max-w-xl">
+        <a href={telHref} class="btn-amber font-bold"><Icon name="phone" />{c.call} {PHONE_DISPLAY}</a>
+        <a href={viberHref} class="btn-viber"><Icon name="chat" />{c.viber}</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const texts: Record<string, string> = JSON.parse(document.getElementById('zone-texts')!.textContent!);
+  const select = document.querySelector<HTMLSelectElement>('#home-muni');
+  const out = document.querySelector<HTMLElement>('[data-zone-result]');
+  select?.addEventListener('change', () => {
+    if (out) out.textContent = texts[select.value] ?? texts.none;
+  });
+
+  // Elektro vodič on the home page: articles for the current quarter of the year, mixed with evergreen ones.
+  const row = document.querySelector<HTMLElement>('[data-guide-row]');
+  if (row) {
+    const q = Math.floor(new Date().getMonth() / 3) + 1;
+    const cards = [...row.querySelectorAll<HTMLElement>('[data-guide-card]')];
+    const quarters = (c: HTMLElement) => (c.dataset.quarters ? c.dataset.quarters.split(',').map(Number) : []);
+    const seasonal = cards.filter((c) => quarters(c).includes(q));
+    const evergreen = cards.filter((c) => quarters(c).length === 0);
+    const mixed: HTMLElement[] = [];
+    for (let i = 0; i < Math.max(seasonal.length, evergreen.length); i++) {
+      if (seasonal[i]) mixed.push(seasonal[i]);
+      if (evergreen[i]) mixed.push(evergreen[i]);
+    }
+    const shown = mixed.slice(0, 6);
+    cards.forEach((c) => (c.hidden = !shown.includes(c)));
+    row.append(...shown);
+  }
+</script>

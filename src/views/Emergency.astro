@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import type { Lang } from '../data/prices';
+import { telHref, viberHref, PHONE_DISPLAY } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+type Level = 'danger' | 'urgent' | 'wait';
+const c = {
+  sr: {
+    title: 'Hitna intervencija električara: šta da radite dok ne stignem | VoltExpert',
+    description: 'Varniči, oseća se miris paljevine, nema struje ili osigurač stalno izbacuje? Pogledajte šta da uradite odmah, korak po korak, dok električar ne stigne.',
+    h1: 'Hitno? Prvo bezbednost.',
+    lead: 'Ako je neko povređen ili nešto gori, prvo pozovite hitne službe, a zatim mene.',
+    ambulance: 'Hitna pomoć 194',
+    fire: 'Vatrogasci 193',
+    callMe: 'Pozovite električara',
+    whileTitle: 'Šta da uradite dok ne stignem',
+    levels: { danger: 'OPASNO', urgent: 'HITNO', wait: 'MOŽE DA SAČEKA' } as Record<Level, string>,
+    cases: [
+      ['danger', 'Neko je dobio strujni udar', 'Ne dodirujte ga golim rukama dok je u dodiru sa strujom. Prvo spustite glavni osigurač u tabli, a zatim pozovite Hitnu pomoć na 194.'],
+      ['danger', 'Varniči, dimi se ili se oseća miris paljevine', 'Ne dodirujte utičnicu ni uređaj i spustite glavni osigurač u tabli. Nikada ne gasite vodom ništa što je pod strujom.'],
+      ['urgent', 'Osigurač izbacuje i ne može da se podigne', 'Isključite iz utičnica uređaje u toj prostoriji i pokušajte još jednom. Ako ponovo izbaci, ostavite ga spuštenog i pozovite me.'],
+      ['urgent', 'Nema struje u celom stanu', 'Pitajte komšije da li oni imaju struju. Ako nemaju, kvar je na mreži i prijavljuje se Elektrodistribuciji. Ako imaju, problem je u Vašoj instalaciji.'],
+      ['wait', 'Ne radi jedna utičnica ili jedno svetlo', 'Ne koristite tu utičnicu dok se ne pregleda. Zakažite termin, jer ovakav kvar ne zahteva hitan dolazak.'],
+    ] as [Level, string, string][],
+    photoTitle: 'Pošaljite mi sliku table',
+    photoText: 'Pošaljite mi sliku table i/ili mesta kvara, kako bih poneo pravi deo i izbegao ponovni dolazak i odlaganje rešavanja problema.',
+    photoCta: 'Pošaljite na Viber',
+  },
+  en: {
+    title: 'Emergency electrician: what to do until I arrive | VoltExpert',
+    description: 'Sparks, a burning smell, no power or a breaker that keeps tripping? See what to do right now, step by step, until the electrician arrives.',
+    h1: 'Emergency? Safety first.',
+    lead: 'If someone is hurt or something is burning, call the emergency services first, and then me.',
+    ambulance: 'Ambulance 194',
+    fire: 'Fire brigade 193',
+    callMe: 'Call the electrician',
+    whileTitle: 'What to do until I arrive',
+    levels: { danger: 'DANGER', urgent: 'URGENT', wait: 'CAN WAIT' } as Record<Level, string>,
+    cases: [
+      ['danger', 'Someone got an electric shock', 'Do not touch them with bare hands while they are in contact with the power. First switch off the main breaker in the fuse board, then call the ambulance on 194.'],
+      ['danger', 'Sparks, smoke or a burning smell', 'Do not touch the socket or the appliance, and switch off the main breaker in the fuse board. Never use water on anything that is live.'],
+      ['urgent', 'A breaker trips and will not stay up', 'Unplug the appliances in that room and try once more. If it trips again, leave it down and call me.'],
+      ['urgent', 'No power in the whole flat', 'Ask your neighbours whether they have power. If they do not, it is a grid fault and is reported to the distribution company. If they do, the problem is in your wiring.'],
+      ['wait', 'One socket or one light does not work', 'Do not use that socket until it is checked. Book a time, as this kind of fault does not need an emergency visit.'],
+    ] as [Level, string, string][],
+    photoTitle: 'Send me a photo of the fuse board',
+    photoText: 'Send me a photo of the fuse board and/or the faulty spot, so I can bring the right part and avoid a second visit and delays in fixing the problem.',
+    photoCta: 'Send on Viber',
+  },
+}[lang];
+
+const badge: Record<Level, string> = {
+  danger: 'bg-danger-dark text-white',
+  urgent: 'bg-[#ffe2a8] text-[#5c3a00]',
+  wait: 'bg-line text-[#2a3039]',
+};
+---
+<Layout lang={lang} page="sos" title={c.title} description={c.description}>
+  <section class="bg-danger-dark text-white">
+    <div class="container-x flex flex-col gap-3 py-6 md:max-w-3xl md:py-10">
+      <h1 class="m-0 text-[30px] font-extrabold leading-tight md:text-4xl">{c.h1}</h1>
+      <p class="m-0 text-[15px] leading-relaxed text-[#ffe3e0]">{c.lead}</p>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="tel:194" class="btn bg-white px-3 text-[15px] font-extrabold text-danger-dark">{c.ambulance}</a>
+        <a href="tel:193" class="btn bg-white px-3 text-[15px] font-extrabold text-danger-dark">{c.fire}</a>
+      </div>
+      <a href={telHref} class="btn-amber min-h-[56px] text-[17px] font-bold"><Icon name="phone" />{c.callMe} {PHONE_DISPLAY}</a>
+    </div>
+  </section>
+
+  <div class="container-x flex flex-col gap-3 py-6 md:max-w-3xl md:py-10">
+    <h2 class="h2 m-0 mb-1">{c.whileTitle}</h2>
+    {c.cases.map(([level, title, text]) => (
+      <section class="card flex flex-col gap-2 p-4">
+        <div class="flex items-center gap-2.5">
+          <span class:list={['flex-none rounded-md px-2 py-1 text-xs font-bold', badge[level]]}>{c.levels[level]}</span>
+          <h3 class="m-0 font-sans text-base font-bold leading-snug">{title}</h3>
+        </div>
+        <p class="m-0 text-[15px] leading-relaxed text-[#2a3039]">{text}</p>
+      </section>
+    ))}
+    <section class="mt-2 flex flex-col gap-2.5 rounded-2xl bg-ink p-5 text-white">
+      <h2 class="m-0 text-lg font-bold">{c.photoTitle}</h2>
+      <p class="m-0 text-sm leading-relaxed text-soft">{c.photoText}</p>
+      <a href={viberHref} class="btn-viber font-bold"><Icon name="camera" />{c.photoCta}</a>
+    </section>
+  </div>
+</Layout>

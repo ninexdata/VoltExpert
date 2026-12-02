@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import type { Lang } from '../data/prices';
+import { PHONE_DISPLAY, FIRM } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+// [CONTROLLER] must be filled in with the business name, address and registration number before going live.
+const controller = FIRM ? `${FIRM.name}, ${FIRM.address}, MB ${FIRM.mb}` : '[Naziv radnje, adresa, matični broj]';
+
+const c = {
+  sr: {
+    title: 'Politika privatnosti | VoltExpert',
+    description: 'Koje podatke VoltExpert obrađuje, zašto i koliko dugo, i koja su Vaša prava.',
+    h1: 'Politika privatnosti',
+    updated: 'Poslednja izmena: 2. decembar 2026.',
+    sections: [
+      ['Ko obrađuje podatke', `Rukovalac podacima je ${controller}. Kontakt: ${PHONE_DISPLAY}.`],
+      ['Šta sajt prikuplja', 'Sajt ne koristi kolačiće za praćenje, analitiku ni oglase i nema formu za unos podataka. Fontovi se učitavaju sa istog servera, ne od trećih strana. Hosting (GitHub Pages) može da beleži IP adresu posetioca radi bezbednosti i rada servisa, po svojim pravilima.'],
+      ['Kada me kontaktirate', 'Ako me pozovete ili pišete na Viber, Vaš broj, ime, adresu i opis kvara koristim samo da dogovorimo i izvedemo posao. Osnov obrade su radnje pre zaključenja ugovora i izvršenje ugovora. Podatke ne prodajem i ne delim, osim kada to zakon traži.'],
+      ['Zakazivanje termina', 'Kalkulator na sajtu ne šalje podatke nigde. Kada kliknete dugme za izbor datuma, podaci o poslu se kopiraju samo na Vaš uređaj, a zatim se otvara stranica za zakazivanje u Google kalendaru. Podatke koje tamo unesete (ime, e-mail, telefon i opis posla) obrađuje Google prema svojoj politici privatnosti, a ja ih dobijam u svom kalendaru samo da bismo dogovorili posao.'],
+      ['Linkovi ka drugim sajtovima', 'Članci u Elektro vodiču imaju linkove ka izvorima, kao što su propisi i dokumentacija proizvođača. Kada otvorite takav link, za taj sajt važe njegova pravila o privatnosti.'],
+      ['Koliko dugo', 'Podatke o upitima čuvam do 12 meseci, a podatke o izvedenim radovima onoliko koliko propisi o računovodstvu i zaštiti potrošača zahtevaju.'],
+      ['Vaša prava', 'Imate pravo na pristup, ispravku i brisanje podataka, ograničenje obrade i prigovor. Zahtev pošaljite na kontakt iznad. Pritužbu možete podneti Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.'],
+    ],
+  },
+  en: {
+    title: 'Privacy policy | VoltExpert',
+    description: 'Which data VoltExpert processes, why and for how long, and what your rights are.',
+    h1: 'Privacy policy',
+    updated: 'Last updated: 2 December 2026.',
+    sections: [
+      ['Who processes the data', `The data controller is ${controller}. Contact: ${PHONE_DISPLAY}.`],
+      ['What the site collects', 'The site uses no tracking, analytics or advertising cookies and has no data entry form. Fonts are served from the same server, not by third parties. The host (GitHub Pages) may log visitor IP addresses for security and operation, under its own terms.'],
+      ['When you contact me', 'If you call me or message me on Viber, I use your number, name, address and description of the fault only to arrange and carry out the job. The legal basis is taking steps before entering into a contract and performing the contract. I do not sell or share the data, except where the law requires it.'],
+      ['Booking a time', 'The calculator on this site does not send data anywhere. When you press the button to choose a date, the job details are copied only to your device, and then the Google Calendar booking page opens. Whatever you enter there (name, email, phone and job description) is processed by Google under its privacy policy, and I receive it in my calendar only to arrange the job.'],
+      ['Links to other websites', 'Articles in the Electrical guide link to sources such as regulations and manufacturer documentation. When you open such a link, that site’s own privacy rules apply.'],
+      ['How long', 'I keep enquiry data for up to 12 months, and job records for as long as accounting and consumer protection rules require.'],
+      ['Your rights', 'You have the right to access, correct and delete your data, to restrict processing and to object. Send your request to the contact above. You can lodge a complaint with the Commissioner for Information of Public Importance and Personal Data Protection of Serbia.'],
+    ],
+  },
+}[lang];
+---
+<Layout lang={lang} page="privacy" title={c.title} description={c.description}>
+  <article class="container-x flex flex-col gap-6 py-8 md:max-w-3xl md:py-12">
+    <header class="flex flex-col gap-2">
+      <h1 class="m-0 text-3xl font-extrabold md:text-4xl">{c.h1}</h1>
+      <p class="m-0 text-sm text-muted">{c.updated}</p>
+    </header>
+    {c.sections.map(([title, text]) => (
+      <section class="flex flex-col gap-2">
+        <h2 class="m-0 text-xl font-bold">{title}</h2>
+        <p class="m-0 leading-relaxed text-[#2a3039]">{text}</p>
+      </section>
+    ))}
+  </article>
+</Layout>

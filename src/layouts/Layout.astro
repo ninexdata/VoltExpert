@@ -1,0 +1,205 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { type Lang, categories, zones, allServices } from '../data/prices';
+import { ui, href, withBase, type PageKey } from '../i18n/ui';
+import { telHref, viberHref, HOURS, PHONE_DISPLAY, PHONE_E164, FIRM } from '../data/site';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+  /** Breadcrumb after "Home". Omit on the home page. */
+  crumbs?: Crumb[];
+  /** Override the language switch targets (e.g. guide articles exist only in Serbian). */
+  altHref?: Partial<Record<Lang, string>>;
+  /** Pages that exist in one language only skip the hreflang pair. */
+  singleLang?: boolean;
+  canonicalPath?: string;
+}
+
+const { lang, page, title, description, noindex = false, schema = [], crumbs, altHref, singleLang = false, canonicalPath } = Astro.props;
+const t = ui[lang];
+const site = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(canonicalPath ?? href(page, lang), site).href;
+const altSr = new URL(href(page, 'sr'), site).href;
+const altEn = new URL(href(page, 'en'), site).href;
+const switchHref = { sr: altHref?.sr ?? href(page, 'sr'), en: altHref?.en ?? href(page, 'en') };
+
+const ogImage = new URL(withBase('/og.png'), site).href;
+const prices = allServices.map((s) => s.price);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  '@id': new URL(href('home', 'sr'), site).href + '#business',
+  name: 'VoltExpert',
+  url: new URL(href('home', 'sr'), site).href,
+  telephone: PHONE_E164,
+  image: ogImage,
+  logo: new URL(withBase('/icon-512.png'), site).href,
+  priceRange: `${Math.min(...prices)} do ${Math.max(...prices)} RSD`,
+  currenciesAccepted: 'RSD',
+  address: { '@type': 'PostalAddress', addressLocality: 'Beograd', addressCountry: 'RS' },
+  areaServed: zones.flatMap((z) => z.areas).map((name) => ({ '@type': 'Place', name: `${name}, Beograd` })),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: lang === 'sr' ? 'Cenovnik električarskih usluga' : 'Electrician price list',
+    itemListElement: categories.map((cat) => ({
+      '@type': 'OfferCatalog',
+      name: cat.name[lang],
+      itemListElement: cat.items.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.name[lang], description: s.includes[lang] },
+        priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RSD', ...(s.from ? { minPrice: s.price } : { price: s.price }) },
+      })),
+    })),
+  },
+};
+
+const breadcrumbLd = crumbs && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ label: t.home, href: href('home', lang) }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site).href } : {}),
+  })),
+};
+
+const navLinks: [PageKey, string][] = [
+  ['home', t.home],
+  ['prices', t.navList],
+  ['calc', t.navPrices],
+  ['wiring', t.navWiring],
+  ['guide', t.navGuide],
+];
+const footerLinks: [PageKey, string][] = [
+  ['home', t.home],
+  ['prices', t.navList],
+  ['calc', t.navPrices],
+  ['wiring', t.navWiring],
+  ['repair', t.navRepair],
+  ['guide', t.navGuide],
+  ['sos', t.navSos],
+  ['diag', t.navDiag],
+  ['smart', t.navSmart],
+  ['privacy', t.privacy],
+];
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {!singleLang && <link rel="alternate" hreflang="sr-Latn" href={altSr} />}
+    {!singleLang && <link rel="alternate" hreflang="en" href={altEn} />}
+    {!singleLang && <link rel="alternate" hreflang="x-default" href={altSr} />}
+    <link rel="icon" type="image/png" sizes="48x48" href={withBase('/favicon.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase('/icon-192.png')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#12161c" />
+    <meta name="color-scheme" content="only light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'sr' ? 'sr_RS' : 'en_US'} />
+    <meta property="og:site_name" content="VoltExpert" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={lang === 'sr' ? 'VoltExpert, električar u Beogradu' : 'VoltExpert, electrician in Belgrade'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body class="pb-[88px] md:pb-0">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-amber focus:px-4 focus:py-3 focus:text-ink">{t.skip}</a>
+
+    <header class="sticky top-0 z-40 bg-ink text-white">
+      <div class="container-x flex h-[64px] items-center justify-between gap-3">
+        <a href={href('home', lang)} class="flex items-center" aria-label={`VoltExpert, ${t.home}`}>
+          <img src={withBase('/logo.png')} alt="VoltExpert" width="85" height="24" class="h-6 w-auto" />
+        </a>
+        <nav class="hidden items-center gap-5 text-sm font-semibold lg:flex" aria-label={t.mainNav}>
+          {navLinks.map(([key, label]) => (
+            <a href={href(key, lang)} aria-current={key === page ? 'page' : undefined} class:list={['no-underline hover:text-amber', key === page ? 'text-amber' : 'text-white/90']}>{label}</a>
+          ))}
+        </nav>
+        <div class="flex items-center gap-2">
+          <div class="flex overflow-hidden rounded-full border border-ink-line text-[13px] font-bold" role="group" aria-label={t.langLabel}>
+            <a href={switchHref.sr} hreflang="sr-Latn" lang="sr-Latn" aria-current={lang === 'sr' ? 'true' : undefined} class:list={['flex min-h-[36px] min-w-[44px] items-center justify-center no-underline', lang === 'sr' ? 'bg-amber text-ink' : 'text-white']}>SR</a>
+            <a href={switchHref.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined} class:list={['flex min-h-[36px] min-w-[44px] items-center justify-center no-underline', lang === 'en' ? 'bg-amber text-ink' : 'text-white']}>EN</a>
+          </div>
+          <a href={href('sos', lang)} class="flex min-h-[44px] items-center gap-1.5 rounded-full bg-danger px-3.5 text-sm font-semibold text-white no-underline hover:bg-danger-dark">
+            <Icon name="alert" size={16} />{t.emergency}
+          </a>
+          <a href={telHref} class="hidden min-h-[44px] items-center gap-2 rounded-full bg-amber px-4 text-sm font-bold text-ink no-underline md:flex">
+            <Icon name="phone" size={16} />{PHONE_DISPLAY}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    {crumbs && (
+      <nav aria-label={t.breadcrumb} class="border-b border-line bg-white">
+        <ol class="container-x m-0 flex list-none flex-wrap items-center gap-1 py-2.5 text-sm">
+          <li class="flex items-center">
+            <a href={href('home', lang)} class="flex min-h-[32px] items-center gap-1 font-semibold text-ink no-underline hover:underline">
+              <Icon name="chevron-left" size={16} />{t.home}
+            </a>
+          </li>
+          {crumbs.map((c) => (
+            <li class="flex items-center gap-1 text-muted">
+              <span aria-hidden="true">/</span>
+              {c.href ? <a href={c.href} class="text-ink no-underline hover:underline">{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="border-t border-line bg-white">
+      <div class="container-x flex flex-col gap-6 py-8 text-sm text-muted">
+        <nav aria-label={t.pages}>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0 md:flex-row md:flex-wrap md:gap-x-4 md:gap-y-2">
+            {footerLinks.map(([key, label]) => (
+              <li><a href={href(key, lang)} class="text-ink no-underline hover:underline">{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="flex flex-col gap-1 border-t border-line pt-6 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-6">
+          <span><b class="text-ink">VoltExpert</b>, {t.area}</span>
+          {FIRM && <span>{FIRM.name}, {FIRM.address}, {t.firmMb} {FIRM.mb}, {t.firmPib} {FIRM.pib}</span>}
+          {HOURS && <span>{t.hours}: {HOURS[lang]}</span>}
+          <a href={telHref} class="text-ink">{PHONE_DISPLAY}</a>
+          <span>{t.madeBy}</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav aria-label={t.quickActions} class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-line bg-white px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] md:hidden">
+      <a href={telHref} class="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl bg-amber text-[15px] font-bold text-ink no-underline"><Icon name="phone" size={18} />{t.call}</a>
+      <a href={viberHref} class="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl bg-viber text-[15px] font-semibold text-white no-underline"><Icon name="chat" size={18} />{t.viber}</a>
+      <a href={href('calc', lang)} class="flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl bg-ink text-[15px] font-semibold text-white no-underline"><Icon name="calc" size={18} />{t.price}</a>
+    </nav>
+  </body>
+</html>

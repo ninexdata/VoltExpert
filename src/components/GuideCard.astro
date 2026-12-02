@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { withBase } from '../i18n/ui';
+
+interface Props {
+  slug: string;
+  title: string;
+  card: string;
+  icon: 'bolt' | 'alert' | 'home' | 'search' | 'calc' | 'wave' | 'check';
+  topic: string;
+  quarters: number[];
+  compact?: boolean;
+}
+const { slug, title, card, icon, topic, quarters, compact = false } = Astro.props;
+---
+<a href={withBase(`/vodic/${slug}/`)} data-guide-card data-quarters={quarters.join(',')} data-topic={topic}
+  class:list={['group flex snap-start flex-col gap-3 rounded-2xl border border-line-2 bg-white p-4 text-ink no-underline shadow-[0_2px_0_rgba(18,22,28,0.06)] transition hover:border-ink active:translate-y-px', compact ? 'w-[260px] flex-none md:w-auto' : '']}>
+  <span class="flex items-start justify-between">
+    <span class="flex size-10 items-center justify-center rounded-xl bg-amber-soft text-amber-ink"><Icon name={icon} size={22} /></span>
+    <span class="flex size-8 items-center justify-center rounded-full bg-ink text-white"><Icon name="chevron-right" size={18} /></span>
+  </span>
+  <b class="font-display text-[17px] leading-snug">{title}</b>
+  <span class="text-sm leading-snug text-muted">{card}</span>
+</a>

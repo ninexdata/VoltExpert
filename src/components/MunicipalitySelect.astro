@@ -1,0 +1,24 @@
+---
+// Native select of Belgrade municipalities. On phones it opens the system picker.
+import { type Lang, municipalities } from '../data/prices';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  label: string;
+  dark?: boolean;
+}
+const { lang, id, label, dark = false } = Astro.props;
+const placeholder = lang === 'sr' ? 'Izaberite opštinu' : 'Choose a municipality';
+---
+<label for={id} class:list={['flex flex-col gap-1.5 text-sm font-semibold', dark ? 'text-white' : 'text-ink']}>
+  {label}
+  <span class="relative">
+    <select id={id} data-municipality
+      class:list={['min-h-[52px] w-full cursor-pointer appearance-none rounded-2xl border-2 px-4 pr-10 text-base font-semibold', dark ? 'border-ink-line bg-ink-2 text-white' : 'border-line-2 bg-white text-ink']}>
+      <option value="" data-zone="">{placeholder}</option>
+      {municipalities.map((m) => <option value={m.name} data-zone={m.zone} data-fee={m.fee}>{m.name}</option>)}
+    </select>
+    <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+  </span>
+</label>
